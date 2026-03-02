@@ -1,0 +1,178 @@
+✅ FINAL REPLIT AI PROMPT
+
+Create a complete responsive e-commerce web app called “Madina Islamic Store” using HTML, CSS and Vanilla JavaScript (no frameworks).
+
+The app must include the following features exactly as described. Do not remove or modify business logic.
+
+⸻
+
+🔹 1. Header
+	•	Title in center: MADINA ISLAMIC STORE
+	•	Left side: “Admin” button
+	•	Right side: Cart trolley icon with live item count (🛒 (0))
+	•	Dark green theme (#0b4f3d)
+
+⸻
+
+🔹 2. Category Bar
+	•	Horizontal scrollable category buttons
+	•	Gold background buttons
+	•	Categories stored in localStorage
+	•	Categories manageable from admin panel (add/delete/search)
+
+⸻
+
+🔹 3. Product Section
+	•	Responsive grid layout
+	•	Each product card must include:
+	•	Image
+	•	Product Name
+	•	Price (Rs)
+	•	Three buttons: -  Add  +
+	•		•	and − should increase/decrease quantity directly from product card
+	•	Products stored in localStorage
+	•	Category dropdown while adding product
+
+⸻
+
+🔹 4. Cart System (Sliding Right Panel)
+
+Cart must:
+	•	Slide in from right
+	•	Have overlay background
+	•	Show:
+	•	Product name
+	•	Quantity
+	•		•	− remove buttons
+	•	Clean layout
+	•	Separate totals section with background box
+
+Cart calculation rules:
+
+Delivery Rules:
+	•	Normal Town → Free above Rs 200, else Rs 30
+	•	Village → Free above Rs 500, else Rs 50
+	•	Delivery must update instantly when area changes
+
+Coupon:
+	•	Code: RAMADAN10
+	•	Valid only if subtotal ≥ 300
+	•	10% discount
+	•	One time per order
+
+⸻
+
+🔹 5. Customer Details Form Inside Cart
+
+Fields:
+	•	Full Name
+	•	Full Address
+	•	Nearby Masjid
+	•	Mobile Number
+	•	Area Type (Town / Village dropdown)
+
+⸻
+
+🔹 6. WhatsApp Order System
+
+When clicking “Place Order via WhatsApp”:
+	•	Open WhatsApp using:
+https://api.whatsapp.com/send
+	•	Pre-filled message must include:
+
+Assalamualaikum Warahmatullahi Wabarakatuhu
+
+I would like to place the following order:
+Main apna order place karna chahta hoon:
+
+Then:
+	•	Item list with quantity
+	•	Name
+	•	Address
+	•	Nearby Masjid
+	•	Mobile
+	•	Subtotal
+	•	Delivery
+	•	Total
+
+Phone number:
++91 9897164885
+
+⸻
+
+🔹 7. Floating WhatsApp Button
+	•	Bottom right corner
+	•	Official WhatsApp icon
+	•	Opens WhatsApp chat
+	•	No duplicate WhatsApp button inside cart
+
+⸻
+
+🔹 8. Contact Section
+
+At bottom:
+	•	WhatsApp number (clickable)
+	•	Instagram icon
+	•	Facebook icon
+
+⸻
+
+🔹 9. Admin Panel
+
+Hidden until Admin button clicked.
+
+Admin must include:
+
+Login
+	•	Simple password login (admin123)
+
+Category Management
+	•	Add category
+	•	Delete category
+	•	Search category
+
+Product Management
+	•	Add product:
+	•	Name
+	•	Price
+	•	Category dropdown
+	•	Image upload
+	•	Delete product
+	•	Search product
+
+⸻
+
+🔹 10. Technical Requirements
+	•	Use only HTML, CSS, JavaScript
+	•	Use localStorage for products, categories, cart
+	•	Responsive mobile-first layout
+	•	Clean UI (professional structure)
+	•	No framework
+	•	No Firebase
+	•	No external backend
+	•	No broken functions
+	•	No duplicate logic
+
+⸻
+
+🔹 11. Important
+
+Do NOT:
+	•	Remove any business rule
+	•	Simplify delivery logic
+	•	Change coupon conditions
+	•	Remove admin features
+	•	Remove search functionality
+	•	Remove + / − system
+
+Keep everything working together.
+
+⸻
+
+🎯 Optional Upgrade (if needed later)
+
+Add:
+	•	Order ID auto generation
+	•	Order history
+	•	Stock quantity system
+	•	Pagination in admin
