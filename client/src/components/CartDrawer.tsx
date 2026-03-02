@@ -42,6 +42,16 @@ export function CartDrawer() {
   
   const total = subtotal + deliveryFee - discount;
 
+  const handlePlaceOrder = () => {
+    if (!name || !address || !mobile) {
+      alert("Please fill in Name, Address, and Mobile number");
+      return;
+    }
+    setCartOpen(false);
+    // Navigate to a mock payment page or show a dialog
+    window.location.href = "/checkout/payment";
+  };
+
   const handleWhatsAppOrder = () => {
     if (!name || !address || !mobile) {
       alert("Please fill in Name, Address, and Mobile number");
@@ -188,13 +198,20 @@ export function CartDrawer() {
         </ScrollArea>
 
         {cartItems.length > 0 && (
-          <div className="p-4 sm:p-6 bg-white border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+          <div className="p-4 sm:p-6 bg-white border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] space-y-3">
+            <Button 
+              onClick={handlePlaceOrder}
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-6 text-lg font-semibold rounded-xl shadow-md transition-transform active:scale-[0.98]"
+            >
+              Proceed to Payment
+            </Button>
             <Button 
               onClick={handleWhatsAppOrder}
-              className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white py-6 text-lg font-semibold rounded-xl shadow-md transition-transform active:scale-[0.98]"
+              variant="outline"
+              className="w-full border-[#25D366] text-[#25D366] hover:bg-[#25D366]/10 py-4 text-sm font-semibold rounded-xl transition-transform active:scale-[0.98]"
             >
-              <MessageCircle className="w-6 h-6 mr-2" />
-              Place Order via WhatsApp
+              <MessageCircle className="w-5 h-5 mr-2" />
+              Order via WhatsApp
             </Button>
           </div>
         )}
