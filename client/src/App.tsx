@@ -7,12 +7,14 @@ import { StoreProvider } from "@/store/StoreContext";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Admin from "@/pages/Admin";
+import PaymentPage from "@/pages/Payment";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home}/>
       <Route path="/admin" component={Admin}/>
+      <Route path="/checkout/payment" component={PaymentPage}/>
       <Route component={NotFound} />
     </Switch>
   );
