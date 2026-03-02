@@ -15,7 +15,7 @@ export default function Admin() {
   const [password, setPassword] = useState("");
   const { toast } = useToast();
 
-  const { categories, products, addCategory, deleteCategory, addProduct, deleteProduct } = useStore();
+  const { categories, products, orders, addCategory, deleteCategory, addProduct, deleteProduct } = useStore();
 
   // Category State
   const [newCategoryName, setNewCategoryName] = useState("");
@@ -104,10 +104,72 @@ export default function Admin() {
         <h1 className="text-3xl font-serif font-bold text-primary mb-8">Admin Dashboard</h1>
 
         <Tabs defaultValue="products" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-8 h-12">
+          <TabsList className="grid w-full grid-cols-3 mb-8 h-12">
             <TabsTrigger value="products" className="text-base font-medium">Manage Products</TabsTrigger>
             <TabsTrigger value="categories" className="text-base font-medium">Manage Categories</TabsTrigger>
+            <TabsTrigger value="orders" className="text-base font-medium">Order History</TabsTrigger>
           </TabsList>
+          
+          <TabsContent value="orders" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Order History</CardTitle>
+                <CardDescription>View all recent orders placed via WhatsApp</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {orders.length === 0 ? (
+                    <p className="text-center text-muted-foreground py-8">No orders found.</p>
+                  ) : (
+                    orders.map((order) => (
+                      <div key={order.orderID} className="p-4 border rounded-xl bg-white shadow-sm space-y-3">
+                        <div className="flex justify-between items-start border-b pb-2">
+                          <div>
+                            <span className="text-xs font-bold text-primary block">{order.orderID}</span>
+                            <span className="text-[10px] text-muted-foreground">{order.date}</span>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-sm font-bold block text-primary">Rs {order.total}</span>
+                            <span className="text-[10px] bg-secondary/20 text-secondary px-2 py-0.5 rounded-full uppercase font-bold">
+                              {order.areaType}
+                            </span>
+                          </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div>
+                            <p className="font-bold">Customer:</p>
+                            <p className="text-muted-foreground">{order.customerName}</p>
+                          </div>
+                          <div>
+                            <p className="font-bold">Mobile:</p>
+                            <p className="text-muted-foreground">{order.mobile}</p>
+                          </div>
+                          <div className="col-span-2">
+                            <p className="font-bold">Address:</p>
+                            <p className="text-muted-foreground truncate">{order.address}</p>
+                          </div>
+                        </div>
+
+                        <div className="bg-muted/30 p-2 rounded-lg space-y-1">
+                          {order.items.map((item, idx) => (
+                            <div key={idx} className="flex justify-between text-[10px]">
+                              <span>{item.name} x {item.quantity}</span>
+                              <span>Rs {item.price * item.quantity}</span>
+                            </div>
+                          ))}
+                          <div className="border-t pt-1 mt-1 flex justify-between font-bold text-[10px]">
+                            <span>Delivery</span>
+                            <span>{order.delivery === 0 ? 'Free' : `Rs ${order.delivery}`}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
           
           <TabsContent value="categories" className="space-y-6">
             <Card>

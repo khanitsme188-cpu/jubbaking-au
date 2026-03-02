@@ -18,16 +18,33 @@ export type CartItem = {
   quantity: number;
 };
 
+export type Order = {
+  orderID: string;
+  date: string;
+  customerName: string;
+  address: string;
+  nearbyMasjid: string;
+  mobile: string;
+  areaType: string;
+  items: (CartItem & { name: string; price: number })[];
+  subtotal: number;
+  delivery: number;
+  discount: number;
+  total: number;
+};
+
 interface StoreContextType {
   categories: Category[];
   products: Product[];
   cart: CartItem[];
+  orders: Order[];
   addCategory: (name: string) => void;
   deleteCategory: (id: string) => void;
   addProduct: (product: Omit<Product, 'id'>) => void;
   deleteProduct: (id: string) => void;
   updateCartQuantity: (productId: string, delta: number) => void;
   clearCart: () => void;
+  saveOrder: (order: Omit<Order, 'orderID' | 'date'>) => string;
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
 }
@@ -52,6 +69,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [categories, setCategories] = useState<Category[]>(defaultCategories);
   const [products, setProducts] = useState<Product[]>(defaultProducts);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -60,10 +78,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const savedCategories = localStorage.getItem('madina_categories');
     const savedProducts = localStorage.getItem('madina_products');
     const savedCart = localStorage.getItem('madina_cart');
+    const savedOrders = localStorage.getItem('madina_orders');
 
     if (savedCategories) setCategories(JSON.parse(savedCategories));
     if (savedProducts) setProducts(JSON.parse(savedProducts));
     if (savedCart) setCart(JSON.parse(savedCart));
+    if (savedOrders) setOrders(JSON.parse(savedOrders));
     
     setIsLoaded(true);
   }, []);
@@ -74,8 +94,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('madina_categories', JSON.stringify(categories));
       localStorage.setItem('madina_products', JSON.stringify(products));
       localStorage.setItem('madina_cart', JSON.stringify(cart));
+      localStorage.setItem('madina_orders', JSON.stringify(orders));
     }
-  }, [categories, products, cart, isLoaded]);
+  }, [categories, products, cart, orders, isLoaded]);
 
   const addCategory = (name: string) => {
     const newId = Math.random().toString(36).substr(2, 9);
@@ -115,6 +136,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const saveOrder = (orderData: Omit<Order, 'orderID' | 'date'>) => {
+    const now = new Date();
+    const dateStr = now.toISOString().split('T')[0].replace(/-/g, '');
+    
+    const lastCounter = parseInt(localStorage.getItem('madina_order_counter') || '0');
+    const newCounter = lastCounter + 1;
+    localStorage.setItem('madina_order_counter', newCounter.toString());
+    
+    const orderID = `MIS-${dateStr}-${newCounter.toString().padStart(4, '0')}`;
+    const newOrder: Order = {
+      ...orderData,
+      orderID,
+      date: now.toLocaleString(),
+    };
+    
+    setOrders([newOrder, ...orders]);
+    return orderID;
+  };
+
   const clearCart = () => setCart([]);
 
   if (!isLoaded) return null;
@@ -125,12 +165,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         categories,
         products,
         cart,
+        orders,
         addCategory,
         deleteCategory,
         addProduct,
         deleteProduct,
         updateCartQuantity,
         clearCart,
+        saveOrder,
         cartOpen,
         setCartOpen
       }}

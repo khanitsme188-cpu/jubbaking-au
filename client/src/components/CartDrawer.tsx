@@ -10,7 +10,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 
 export function CartDrawer() {
-  const { cart, products, updateCartQuantity, cartOpen, setCartOpen, clearCart } = useStore();
+  const { cart, products, updateCartQuantity, cartOpen, setCartOpen, clearCart, saveOrder } = useStore();
   
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
@@ -58,7 +58,25 @@ export function CartDrawer() {
       return;
     }
 
-    let message = `Assalamualaikum Warahmatullahi Wabarakatuhu\n\nI would like to place the following order:\nMain apna order place karna chahta hoon:\n\n`;
+    const orderID = saveOrder({
+      customerName: name,
+      address,
+      nearbyMasjid: masjid,
+      mobile,
+      areaType,
+      items: cartItems.map(item => ({
+        productId: item.productId,
+        quantity: item.quantity,
+        name: item.product!.name,
+        price: item.product!.price
+      })),
+      subtotal,
+      delivery: deliveryFee,
+      discount,
+      total
+    });
+
+    let message = `*Order ID: ${orderID}*\n\nAssalamualaikum Warahmatullahi Wabarakatuhu\n\nI would like to place the following order:\nMain apna order place karna chahta hoon:\n\n`;
     
     cartItems.forEach(item => {
       message += `• ${item.product!.name} x ${item.quantity} (Rs ${item.product!.price * item.quantity})\n`;
@@ -79,6 +97,15 @@ export function CartDrawer() {
 
     const encodedMessage = encodeURIComponent(message);
     window.open(`https://api.whatsapp.com/send?phone=919897164885&text=${encodedMessage}`, '_blank');
+    
+    // Clear state
+    setName("");
+    setAddress("");
+    setMasjid("");
+    setMobile("");
+    setCouponCode("");
+    clearCart();
+    setCartOpen(false);
   };
 
   return (
