@@ -1,0 +1,46 @@
+import { useStore } from "@/store/StoreContext";
+import { Link } from "wouter";
+import { ShoppingCart, ShieldCheck } from "lucide-react";
+import { Button } from "./ui/button";
+
+export function Header() {
+  const { cart, setCartOpen } = useStore();
+  
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  return (
+    <header className="sticky top-0 z-40 w-full bg-primary text-primary-foreground shadow-md">
+      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+        <Link href="/admin">
+          <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-white hover:bg-white/10 hidden sm:flex">
+            <ShieldCheck className="w-4 h-4 mr-2" />
+            Admin
+          </Button>
+        </Link>
+        <Link href="/admin" className="sm:hidden text-primary-foreground/80 hover:text-white p-2">
+          <ShieldCheck className="w-5 h-5" />
+        </Link>
+
+        <Link href="/">
+          <h1 className="text-xl sm:text-2xl font-serif font-bold text-secondary tracking-wide flex-1 text-center cursor-pointer hover:opacity-90 transition-opacity">
+            MADINA ISLAMIC STORE
+          </h1>
+        </Link>
+
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="relative text-primary-foreground hover:bg-white/10"
+          onClick={() => setCartOpen(true)}
+        >
+          <ShoppingCart className="w-6 h-6" />
+          {totalItems > 0 && (
+            <span className="absolute top-0 right-0 -mt-1 -mr-1 bg-secondary text-primary text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
+              {totalItems}
+            </span>
+          )}
+        </Button>
+      </div>
+    </header>
+  );
+}
