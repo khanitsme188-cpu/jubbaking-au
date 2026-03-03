@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useStore } from "@/store/StoreContext";
 import { Header } from "@/components/Header";
 import { CategoryBar } from "@/components/CategoryBar";
@@ -9,80 +9,148 @@ import { Facebook, Instagram, MessageCircle, ChevronLeft, ChevronRight } from "l
 function HeroBannerCarousel() {
   const { banners } = useStore();
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isPausedRef = useRef(false);
+  const lockRef = useRef(false);
+  const touchStartRef = useRef<number | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const activeBanners = banners.filter(b => b.enabled);
+  const count = activeBanners.length;
 
   useEffect(() => {
-    if (activeBanners.length <= 1) return;
-    const timer = setInterval(() => {
-      goToSlide((currentSlide + 1) % activeBanners.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [activeBanners.length, currentSlide]);
-
-  useEffect(() => {
-    if (currentSlide >= activeBanners.length && activeBanners.length > 0) {
+    if (currentSlide >= count && count > 0) {
       setCurrentSlide(0);
     }
-  }, [activeBanners.length, currentSlide]);
+  }, [count, currentSlide]);
 
-  const goToSlide = (index: number) => {
-    if (isTransitioning) return;
-    setIsTransitioning(true);
+  const goTo = useCallback((index: number) => {
+    if (lockRef.current || count <= 1) return;
+    lockRef.current = true;
     setCurrentSlide(index);
-    setTimeout(() => setIsTransitioning(false), 800);
-  };
+    setTimeout(() => { lockRef.current = false; }, 450);
+  }, [count]);
 
-  if (activeBanners.length === 0) return null;
+  const goNext = useCallback(() => {
+    setCurrentSlide(prev => (prev + 1) % count);
+  }, [count]);
+
+  const goPrev = useCallback(() => {
+    setCurrentSlide(prev => (prev - 1 + count) % count);
+  }, [count]);
+
+  const startAutoPlay = useCallback(() => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    if (count <= 1) return;
+    timerRef.current = setInterval(() => {
+      if (!isPausedRef.current && !lockRef.current) {
+        setCurrentSlide(prev => (prev + 1) % count);
+      }
+    }, 5000);
+  }, [count]);
+
+  useEffect(() => {
+    startAutoPlay();
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [startAutoPlay]);
+
+  const handleManualNav = useCallback((index: number) => {
+    goTo(index);
+    startAutoPlay();
+  }, [goTo, startAutoPlay]);
+
+  const handlePrev = useCallback(() => {
+    if (lockRef.current) return;
+    lockRef.current = true;
+    goPrev();
+    startAutoPlay();
+    setTimeout(() => { lockRef.current = false; }, 450);
+  }, [goPrev, startAutoPlay]);
+
+  const handleNext = useCallback(() => {
+    if (lockRef.current) return;
+    lockRef.current = true;
+    goNext();
+    startAutoPlay();
+    setTimeout(() => { lockRef.current = false; }, 450);
+  }, [goNext, startAutoPlay]);
+
+  const handleMouseEnter = useCallback(() => { isPausedRef.current = true; }, []);
+  const handleMouseLeave = useCallback(() => { isPausedRef.current = false; }, []);
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartRef.current = e.touches[0].clientX;
+  }, []);
+
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (touchStartRef.current === null) return;
+    const diff = touchStartRef.current - e.changedTouches[0].clientX;
+    const threshold = 50;
+    if (Math.abs(diff) > threshold) {
+      if (diff > 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    }
+    touchStartRef.current = null;
+  }, [handleNext, handlePrev]);
+
+  if (count === 0) return null;
 
   return (
     <div
-      className="relative w-full overflow-hidden bg-black"
-      style={{ maxWidth: "100vw" }}
+      ref={containerRef}
+      className="relative w-full overflow-hidden bg-black select-none"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
       data-testid="hero-banner-carousel"
     >
       <div className="relative w-full h-[50vh] sm:h-[55vh] md:h-[65vh] lg:h-[70vh]">
-        {activeBanners.map((banner, idx) => (
-          <div
-            key={banner.id}
-            className="absolute inset-0 w-full h-full"
-            style={{
-              opacity: idx === currentSlide ? 1 : 0,
-              transform: idx === currentSlide ? 'scale(1)' : 'scale(1.05)',
-              transition: 'opacity 0.8s ease-in-out, transform 0.8s ease-in-out',
-              zIndex: idx === currentSlide ? 1 : 0,
-            }}
-          >
-            <img
-              src={banner.image}
-              alt={`Banner ${idx + 1}`}
-              className="w-full h-full"
+        {activeBanners.map((banner, idx) => {
+          const isActive = idx === currentSlide;
+          return (
+            <div
+              key={banner.id}
+              className="absolute inset-0 w-full h-full will-change-[opacity,transform]"
               style={{
-                objectFit: 'cover',
-                objectPosition: 'center',
+                opacity: isActive ? 1 : 0,
+                transform: isActive ? 'scale(1)' : 'scale(1.03)',
+                transition: 'opacity 400ms ease-in-out, transform 400ms ease-in-out',
+                zIndex: isActive ? 2 : 1,
+                pointerEvents: isActive ? 'auto' : 'none',
               }}
-              draggable={false}
-              data-testid={`img-banner-${banner.id}`}
-            />
-          </div>
-        ))}
-
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent z-[2] pointer-events-none" />
+            >
+              <img
+                src={banner.image}
+                alt={`Banner ${idx + 1}`}
+                className="w-full h-full"
+                style={{ objectFit: 'cover', objectPosition: 'center' }}
+                draggable={false}
+                data-testid={`img-banner-${banner.id}`}
+              />
+            </div>
+          );
+        })}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent z-[3] pointer-events-none" />
       </div>
 
-      {activeBanners.length > 1 && (
+      {count > 1 && (
         <>
           <button
-            onClick={() => goToSlide((currentSlide - 1 + activeBanners.length) % activeBanners.length)}
-            className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-10 bg-black/40 hover:bg-black/70 text-white rounded-full p-2 sm:p-3 transition-all duration-200 backdrop-blur-sm"
+            onClick={handlePrev}
+            className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-10 bg-black/40 hover:bg-black/70 active:scale-90 text-white rounded-full p-2 sm:p-3 transition-all duration-200 backdrop-blur-sm"
+            aria-label="Previous slide"
             data-testid="button-banner-prev"
           >
             <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
           <button
-            onClick={() => goToSlide((currentSlide + 1) % activeBanners.length)}
-            className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-10 bg-black/40 hover:bg-black/70 text-white rounded-full p-2 sm:p-3 transition-all duration-200 backdrop-blur-sm"
+            onClick={handleNext}
+            className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-10 bg-black/40 hover:bg-black/70 active:scale-90 text-white rounded-full p-2 sm:p-3 transition-all duration-200 backdrop-blur-sm"
+            aria-label="Next slide"
             data-testid="button-banner-next"
           >
             <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -92,7 +160,8 @@ function HeroBannerCarousel() {
             {activeBanners.map((_, idx) => (
               <button
                 key={idx}
-                onClick={() => goToSlide(idx)}
+                onClick={() => handleManualNav(idx)}
+                aria-label={`Go to slide ${idx + 1}`}
                 className={`rounded-full transition-all duration-300 ${
                   idx === currentSlide
                     ? 'bg-white w-6 sm:w-8 h-2.5 sm:h-3'
