@@ -15,7 +15,7 @@ export function ProductCard({ productId }: { productId: string }) {
     <div className="bg-card rounded-xl overflow-hidden border border-border/50 shadow-sm hover:shadow-md transition-all duration-300">
       <div className="aspect-square w-full overflow-hidden bg-muted">
         <img 
-          src={product.image || "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400"} 
+          src={(product.images && product.images[0]) ? product.images[0] : "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400"} 
           alt={product.name}
           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
         />

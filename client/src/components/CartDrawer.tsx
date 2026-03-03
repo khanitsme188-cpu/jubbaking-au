@@ -130,7 +130,7 @@ export function CartDrawer() {
               <div className="space-y-4">
                 {cartItems.map((item) => (
                   <div key={item.productId} className="flex items-center gap-4 bg-white p-3 rounded-lg border shadow-sm">
-                    <img src={item.product!.image} alt={item.product!.name} className="w-16 h-16 rounded-md object-cover" />
+                    <img src={item.product!.images?.[0] || item.product!.image || "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400"} alt={item.product!.name} className="w-16 h-16 rounded-md object-cover" />
                     <div className="flex-1 min-w-0">
                       <h4 className="font-medium text-sm truncate">{item.product!.name}</h4>
                       <p className="text-sm font-bold text-primary">Rs {item.product!.price * item.quantity}</p>

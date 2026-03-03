@@ -1,0 +1,77 @@
+Update my existing ecommerce project to support direct image uploads using Replit App Storage.
+
+Use my existing bucket: madina-store-images
+
+Implement the following:
+
+1) Folder Structure in Bucket
+Ensure images are stored inside:
+- /products
+- /hero-banners
+- /logos
+
+2) Backend Setup
+- Install and configure Replit App Storage SDK.
+- Authenticate properly using environment-based authentication.
+- Do not hardcode credentials.
+
+Create upload APIs:
+
+A) POST /api/upload/product-images
+- Accept multiple image files
+- Store them inside /products
+- Return array of uploaded image URLs
+
+B) POST /api/upload/hero-banner
+- Accept single image
+- Store inside /hero-banners
+- Return uploaded image URL
+
+C) POST /api/upload/logo
+- Accept single image
+- Store inside /logos
+- Return uploaded image URL
+
+3) Admin Dashboard Changes
+
+Products:
+- Replace image URL input field with file upload field
+- Allow multiple image selection
+- Show image preview before upload
+- Save returned image URLs automatically into product record
+- Store images as array:
+  images: [array of URLs]
+
+Hero Banner:
+- Add hero banner management section
+- Upload new hero banners via file selector
+- Allow multiple hero banners
+- Enable sliding animation on homepage
+
+Logo:
+- Add logo upload option in admin
+- Replace static logo with dynamic logo from storage
+
+4) Frontend Display Requirements
+
+Products:
+- Display images in vertical rectangular format (portrait)
+- If multiple images exist, show slider/gallery
+
+Hero:
+- Implement automatic sliding animation
+- Load banners dynamically from App Storage
+
+Logo:
+- Load logo dynamically from App Storage
+
+5) Validation & Security
+
+- Accept only image formats (jpg, jpeg, png, webp)
+- Limit file size to 5MB per image
+- Handle upload errors gracefully
+
+Important:
+Do not modify existing cart, delivery scheme, UPI payment settings, WhatsApp integration, or coupon logic.
+Only extend project to support proper image upload functionality.
+Ensure everything works in both development and production.
