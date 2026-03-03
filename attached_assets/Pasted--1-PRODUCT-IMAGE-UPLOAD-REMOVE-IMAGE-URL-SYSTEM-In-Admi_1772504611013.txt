@@ -1,0 +1,225 @@
+🟢 1. PRODUCT IMAGE UPLOAD (REMOVE IMAGE URL SYSTEM)
+
+In Admin → Add Product:
+	•	Remove Image URL field
+	•	Replace with file upload input
+	•	Store image properly
+	•	Show preview before saving
+	•	Keep existing product structure intact
+
+Do NOT disturb:
+	•	Categories
+	•	Add to cart
+	•	Pricing logic
+
+⸻
+
+🟢 2. HERO BANNER MANAGEMENT (ADD TO ADMIN)
+
+In Admin Dashboard:
+
+Add new section:
+
+Manage Hero Banners
+
+Admin should be able to:
+	•	Upload hero banner images (file upload)
+	•	Delete banner
+	•	Reorder banners
+	•	Enable / Disable banner
+
+On frontend:
+	•	Convert hero section to auto sliding carousel
+	•	Auto slide every 4 seconds
+	•	Add fade animation
+	•	Add dot indicators
+	•	Add left/right arrows
+	•	Smooth transition
+	•	Responsive layout
+
+Do NOT remove existing hero area.
+Enhance it only.
+
+⸻
+
+🟢 3. ADD HEADER NAVIGATION
+
+In Header add:
+	•	Home button
+	•	Products button
+	•	Contact Us button
+	•	Admin button
+	•	Cart icon with count badge
+
+Keep design consistent with existing green + gold theme.
+
+⸻
+
+🟢 4. REMOVE ORDER HISTORY
+
+Remove:
+	•	Order History section
+	•	Order ID logic
+	•	Order history from admin
+
+Keep:
+	•	WhatsApp ordering
+	•	Cart logic
+	•	Delivery logic
+
+⸻
+
+🟢 5. COUPON LOGIC FIX
+
+Modify coupon system:
+	•	Coupon only applies when clicking “Apply Coupon”
+	•	Do NOT auto apply
+	•	Show discount only after clicking button
+	•	Maintain minimum Rs 300 rule
+
+⸻
+
+🟢 6. CART DESIGN IMPROVEMENT
+
+Improve cart popup layout:
+	•	Add better spacing
+	•	Add product thumbnail
+	•	Add smooth slide animation
+	•	Improve totals section
+	•	Keep delivery logic unchanged
+
+⸻
+
+🟢 7. ADD UPI + COD OPTION
+
+Inside cart:
+
+Add payment selection:
+	•	Cash on Delivery
+	•	UPI Payment
+
+If UPI selected:
+	•	Show UPI ID
+	•	Show QR image (admin upload configurable)
+
+Include payment method inside WhatsApp message.
+
+⸻
+
+🟢 8. WHATSAPP FLOATING ICON ANIMATION
+
+Modify existing WhatsApp button:
+	•	Add shaking animation every 5 seconds
+	•	Add hover bounce effect
+	•	Keep position bottom right
+	•	Remove duplicate WhatsApp icon from cart popup if exists
+
+⸻
+
+🟢 9. CONTACT US SECTION
+
+Add Contact Us section/page:
+
+Include:
+	•	Store name
+	•	Contact number 9897164885 (clickable)
+	•	WhatsApp click link
+	•	Instagram icon
+	•	Facebook icon
+	•	Simple contact form (optional)
+
+⸻
+
+🟢 10. DESIGN ENHANCEMENT (DO NOT BREAK EXISTING)
+
+Improve UI with:
+	•	Smooth hover effects
+	•	Soft shadows
+	•	Rounded cards
+	•	Elegant font for headings
+	•	Clean spacing
+	•	Subtle animation transitions
+
+Do NOT redesign completely.
+Only enhance.
+
+⸻
+
+🟢 11. KEEP THESE UNTOUCHED
+
+Do NOT remove:
+	•	Product system
+	•	Category filter
+	•	Delivery logic
+	•	Town / Village system
+	•	WhatsApp integration
+	•	Cart popup logic
+	•	Admin password system
+
+⸻
+
+✅ ADDITIONAL MODIFICATIONS – DO NOT REBUILD
+
+⚠️ IMPORTANT
+Do NOT recreate the project.
+Do NOT overwrite existing logic.
+Only extend current product system.
+
+⸻
+
+🟢 1️⃣ PRODUCT IMAGE SHAPE – VERTICAL RECTANGLE
+
+Modify product card design:
+	•	Product images must be vertical rectangular
+	•	Height greater than width
+	•	Example ratio: 4:5 or 3:4
+	•	Use object-fit: cover
+	•	Maintain rounded corners
+	•	Maintain responsive layout
+
+The product card must adapt height properly.
+
+Do NOT break:
+	•	Product grid
+	•	Add to cart buttons
+	•	Hover animations
+
+⸻
+
+🟢 2️⃣ MULTIPLE PRODUCT IMAGES SUPPORT
+
+In Admin → Add Product:
+	•	Allow uploading multiple images (not single image)
+	•	Use multiple file upload input
+	•	Store images as array
+	•	Show preview thumbnails before saving
+	•	Save all images with product
+
+On frontend:
+	•	Show first image as default
+	•	Add small thumbnail previews below main image
+	•	When thumbnail clicked → change main image
+	•	Smooth fade transition between images
+
+Do NOT remove existing product structure.
+
+⸻
+
+🟢 3️⃣ ADD LOCAL STORAGE SUPPORT
+
+Even if backend exists, also implement:
+	•	Save products in localStorage
+	•	Save categories in localStorage
+	•	Save cart in localStorage
+	•	Save hero banners in localStorage
+
+So that:
+	•	Data persists after refresh
+	•	Works in mock mode also
+	•	No data lost on reload
+
+Ensure:
+	•	Data loads from localStorage on page load
+	•	Updates localStorage on add/edit/delete
+
+Do NOT break existing database logic if present — just add localStorage sync.
