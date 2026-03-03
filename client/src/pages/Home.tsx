@@ -1,24 +1,90 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useStore } from "@/store/StoreContext";
 import { Header } from "@/components/Header";
 import { CategoryBar } from "@/components/CategoryBar";
 import { ProductCard } from "@/components/ProductCard";
 import { CartDrawer } from "@/components/CartDrawer";
-import { Facebook, Instagram, MessageCircle } from "lucide-react";
+import { Facebook, Instagram, MessageCircle, ChevronLeft, ChevronRight } from "lucide-react";
+
+function HeroBannerCarousel() {
+  const { banners } = useStore();
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const activeBanners = banners.filter(b => b.enabled);
+
+  useEffect(() => {
+    if (activeBanners.length <= 1) return;
+    const timer = setInterval(() => {
+      setCurrentSlide(prev => (prev + 1) % activeBanners.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [activeBanners.length]);
+
+  if (activeBanners.length === 0) return null;
+
+  return (
+    <div className="relative w-full overflow-hidden bg-muted" data-testid="hero-banner-carousel">
+      <div className="relative h-48 sm:h-64 md:h-80 lg:h-96">
+        {activeBanners.map((banner, idx) => (
+          <div
+            key={banner.id}
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${idx === currentSlide ? 'opacity-100' : 'opacity-0'}`}
+          >
+            <img
+              src={banner.image}
+              alt={`Banner ${idx + 1}`}
+              className="w-full h-full object-cover"
+              data-testid={`img-banner-${banner.id}`}
+            />
+          </div>
+        ))}
+      </div>
+
+      {activeBanners.length > 1 && (
+        <>
+          <button
+            onClick={() => setCurrentSlide(prev => (prev - 1 + activeBanners.length) % activeBanners.length)}
+            className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-2 transition-colors"
+            data-testid="button-banner-prev"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            onClick={() => setCurrentSlide(prev => (prev + 1) % activeBanners.length)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-2 transition-colors"
+            data-testid="button-banner-next"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
+            {activeBanners.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => setCurrentSlide(idx)}
+                className={`w-2.5 h-2.5 rounded-full transition-all ${idx === currentSlide ? 'bg-white scale-125' : 'bg-white/50'}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const { products } = useStore();
 
-  const filteredProducts = activeCategory 
+  const filteredProducts = activeCategory
     ? products.filter(p => p.categoryId === activeCategory)
     : products;
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
+      <HeroBannerCarousel />
       <CategoryBar activeCategory={activeCategory} setActiveCategory={setActiveCategory} />
-      
+
       <main className="flex-1 container mx-auto px-4 py-8">
         {filteredProducts.length === 0 ? (
           <div className="text-center py-20">
@@ -35,8 +101,8 @@ export default function Home() {
 
       <footer className="bg-primary text-primary-foreground py-10 mt-auto border-t-[6px] border-secondary">
         <div className="container mx-auto px-4 flex flex-col items-center gap-6">
-          <h2 className="text-2xl font-serif font-bold text-secondary">Madina Islamic Store</h2>
-          
+          <h2 className="text-2xl font-serif font-bold text-secondary" data-testid="text-footer-title">Madina Islamic Store</h2>
+
           <div className="flex items-center gap-6">
             <a href="https://api.whatsapp.com/send?phone=919897164885" target="_blank" rel="noreferrer" className="flex flex-col items-center gap-2 hover:text-secondary transition-colors">
               <div className="bg-white/10 p-3 rounded-full">
@@ -44,7 +110,7 @@ export default function Home() {
               </div>
               <span className="text-sm">+91 9897164885</span>
             </a>
-            
+
             <a href="#" className="flex flex-col items-center gap-2 hover:text-secondary transition-colors">
               <div className="bg-white/10 p-3 rounded-full">
                 <Instagram className="w-6 h-6" />
@@ -59,19 +125,19 @@ export default function Home() {
               <span className="text-sm">Facebook</span>
             </a>
           </div>
-          
+
           <p className="text-sm text-primary-foreground/60 mt-4">
-            © {new Date().getFullYear()} Madina Islamic Store. All rights reserved.
+            &copy; {new Date().getFullYear()} Madina Islamic Store. All rights reserved.
           </p>
         </div>
       </footer>
 
-      {/* Floating WhatsApp Button */}
-      <a 
-        href="https://api.whatsapp.com/send?phone=919897164885" 
-        target="_blank" 
+      <a
+        href="https://api.whatsapp.com/send?phone=919897164885"
+        target="_blank"
         rel="noreferrer"
         className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 transition-transform flex items-center justify-center"
+        data-testid="link-whatsapp-float"
       >
         <MessageCircle className="w-8 h-8" />
       </a>
