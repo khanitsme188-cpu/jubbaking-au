@@ -9,59 +9,95 @@ import { Facebook, Instagram, MessageCircle, ChevronLeft, ChevronRight } from "l
 function HeroBannerCarousel() {
   const { banners } = useStore();
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   const activeBanners = banners.filter(b => b.enabled);
 
   useEffect(() => {
     if (activeBanners.length <= 1) return;
     const timer = setInterval(() => {
-      setCurrentSlide(prev => (prev + 1) % activeBanners.length);
-    }, 4000);
+      goToSlide((currentSlide + 1) % activeBanners.length);
+    }, 5000);
     return () => clearInterval(timer);
-  }, [activeBanners.length]);
+  }, [activeBanners.length, currentSlide]);
+
+  useEffect(() => {
+    if (currentSlide >= activeBanners.length && activeBanners.length > 0) {
+      setCurrentSlide(0);
+    }
+  }, [activeBanners.length, currentSlide]);
+
+  const goToSlide = (index: number) => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    setCurrentSlide(index);
+    setTimeout(() => setIsTransitioning(false), 800);
+  };
 
   if (activeBanners.length === 0) return null;
 
   return (
-    <div className="relative w-full overflow-hidden bg-muted" data-testid="hero-banner-carousel">
-      <div className="relative h-48 sm:h-64 md:h-80 lg:h-96">
+    <div
+      className="relative w-full overflow-hidden bg-black"
+      style={{ maxWidth: "100vw" }}
+      data-testid="hero-banner-carousel"
+    >
+      <div className="relative w-full h-[50vh] sm:h-[55vh] md:h-[65vh] lg:h-[70vh]">
         {activeBanners.map((banner, idx) => (
           <div
             key={banner.id}
-            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${idx === currentSlide ? 'opacity-100' : 'opacity-0'}`}
+            className="absolute inset-0 w-full h-full"
+            style={{
+              opacity: idx === currentSlide ? 1 : 0,
+              transform: idx === currentSlide ? 'scale(1)' : 'scale(1.05)',
+              transition: 'opacity 0.8s ease-in-out, transform 0.8s ease-in-out',
+              zIndex: idx === currentSlide ? 1 : 0,
+            }}
           >
             <img
               src={banner.image}
               alt={`Banner ${idx + 1}`}
-              className="w-full h-full object-cover"
+              className="w-full h-full"
+              style={{
+                objectFit: 'cover',
+                objectPosition: 'center',
+              }}
+              draggable={false}
               data-testid={`img-banner-${banner.id}`}
             />
           </div>
         ))}
+
+        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent z-[2] pointer-events-none" />
       </div>
 
       {activeBanners.length > 1 && (
         <>
           <button
-            onClick={() => setCurrentSlide(prev => (prev - 1 + activeBanners.length) % activeBanners.length)}
-            className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-2 transition-colors"
+            onClick={() => goToSlide((currentSlide - 1 + activeBanners.length) % activeBanners.length)}
+            className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-10 bg-black/40 hover:bg-black/70 text-white rounded-full p-2 sm:p-3 transition-all duration-200 backdrop-blur-sm"
             data-testid="button-banner-prev"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
           <button
-            onClick={() => setCurrentSlide(prev => (prev + 1) % activeBanners.length)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-2 transition-colors"
+            onClick={() => goToSlide((currentSlide + 1) % activeBanners.length)}
+            className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-10 bg-black/40 hover:bg-black/70 text-white rounded-full p-2 sm:p-3 transition-all duration-200 backdrop-blur-sm"
             data-testid="button-banner-next"
           >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
+
+          <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex gap-2 sm:gap-3 z-10">
             {activeBanners.map((_, idx) => (
               <button
                 key={idx}
-                onClick={() => setCurrentSlide(idx)}
-                className={`w-2.5 h-2.5 rounded-full transition-all ${idx === currentSlide ? 'bg-white scale-125' : 'bg-white/50'}`}
+                onClick={() => goToSlide(idx)}
+                className={`rounded-full transition-all duration-300 ${
+                  idx === currentSlide
+                    ? 'bg-white w-6 sm:w-8 h-2.5 sm:h-3'
+                    : 'bg-white/50 hover:bg-white/70 w-2.5 sm:w-3 h-2.5 sm:h-3'
+                }`}
               />
             ))}
           </div>
