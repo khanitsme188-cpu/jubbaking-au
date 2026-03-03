@@ -393,7 +393,7 @@ export default function Admin() {
                   {filteredProducts.map(product => (
                     <div key={product.id} className="flex items-center gap-4 p-3 border rounded-lg hover:bg-muted/50 transition-colors">
                       <div className="h-12 w-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
-                        <img src={product.images?.[0] || ""} alt={product.name} className="w-full h-full object-cover" />
+                        <img src={product.images?.[0] || "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400"} alt={product.name} className="w-full h-full object-cover" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-medium truncate">{product.name}</h4>
