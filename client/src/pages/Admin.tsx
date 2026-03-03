@@ -108,7 +108,42 @@ export default function Admin() {
             <TabsTrigger value="products" className="text-base font-medium">Manage Products</TabsTrigger>
             <TabsTrigger value="categories" className="text-base font-medium">Manage Categories</TabsTrigger>
             <TabsTrigger value="orders" className="text-base font-medium">Order History</TabsTrigger>
+            <TabsTrigger value="settings" className="text-base font-medium">Settings</TabsTrigger>
           </TabsList>
+          
+          <TabsContent value="settings" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Payment Settings</CardTitle>
+                <CardDescription>Configure your UPI ID and QR code for customer payments</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="upiId">UPI ID</Label>
+                  <Input 
+                    id="upiId" 
+                    value={paymentSettings.upiId} 
+                    onChange={(e) => updatePaymentSettings({ ...paymentSettings, upiId: e.target.value })} 
+                    placeholder="e.g. yourname@upi"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="qrCode">QR Code Image URL</Label>
+                  <Input 
+                    id="qrCode" 
+                    value={paymentSettings.qrCode} 
+                    onChange={(e) => updatePaymentSettings({ ...paymentSettings, qrCode: e.target.value })} 
+                    placeholder="https://your-qr-image-url.png"
+                  />
+                </div>
+                {paymentSettings.qrCode && (
+                  <div className="pt-4 flex justify-center">
+                    <img src={paymentSettings.qrCode} alt="QR Preview" className="w-48 h-48 object-contain border rounded-lg p-2 bg-white" />
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
           
           <TabsContent value="orders" className="space-y-6">
             <Card>

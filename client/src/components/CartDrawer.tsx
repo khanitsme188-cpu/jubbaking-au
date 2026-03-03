@@ -4,13 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Minus, Plus, Trash2, MessageCircle } from "lucide-react";
+import { Minus, Plus, Trash2, MessageCircle, QrCode } from "lucide-react";
 import { useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 export function CartDrawer() {
-  const { cart, products, updateCartQuantity, cartOpen, setCartOpen, clearCart, saveOrder } = useStore();
+  const { cart, products, updateCartQuantity, cartOpen, setCartOpen, clearCart, saveOrder, paymentSettings } = useStore();
   
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
@@ -18,6 +19,7 @@ export function CartDrawer() {
   const [mobile, setMobile] = useState("");
   const [areaType, setAreaType] = useState<"town" | "village">("town");
   const [couponCode, setCouponCode] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "upi">("cod");
 
   const cartItems = cart.map(item => {
     const product = products.find(p => p.id === item.productId);
@@ -73,7 +75,8 @@ export function CartDrawer() {
       subtotal,
       delivery: deliveryFee,
       discount,
-      total
+      total,
+      paymentMethod: paymentMethod === "cod" ? "Cash on Delivery" : "UPI Payment"
     });
 
     let message = `*Order ID: ${orderID}*\n\nAssalamualaikum Warahmatullahi Wabarakatuhu\n\nI would like to place the following order:\nMain apna order place karna chahta hoon:\n\n`;
@@ -87,7 +90,8 @@ export function CartDrawer() {
     message += `Address: ${address}\n`;
     if (masjid) message += `Nearby Masjid: ${masjid}\n`;
     message += `Mobile: ${mobile}\n`;
-    message += `Area: ${areaType === "town" ? "Normal Town" : "Village"}\n\n`;
+    message += `Area: ${areaType === "town" ? "Normal Town" : "Village"}\n`;
+    message += `Payment Method: ${paymentMethod === "cod" ? "Cash on Delivery" : "UPI Payment"}\n\n`;
 
     message += `*Order Summary*\n`;
     message += `Subtotal: Rs ${subtotal}\n`;
@@ -175,6 +179,53 @@ export function CartDrawer() {
                       </Select>
                     </div>
                   </div>
+                </div>
+
+                <div className="bg-white p-4 rounded-xl border shadow-sm space-y-3">
+                  <h3 className="font-semibold text-lg text-primary border-b pb-2">Payment Method</h3>
+                  <RadioGroup value={paymentMethod} onValueChange={(val: any) => setPaymentMethod(val)} className="grid gap-3">
+                    <Label
+                      htmlFor="cod"
+                      className="flex items-center justify-between p-3 border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors [&:has([data-state=checked])]:border-primary"
+                    >
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem value="cod" id="cod" />
+                        <span className="text-sm font-medium">Cash on Delivery</span>
+                      </div>
+                    </Label>
+
+                    <Label
+                      htmlFor="upi"
+                      className="flex items-center justify-between p-3 border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors [&:has([data-state=checked])]:border-primary"
+                    >
+                      <div className="flex items-center gap-3">
+                        <RadioGroupItem value="upi" id="upi" />
+                        <span className="text-sm font-medium">UPI Payment</span>
+                      </div>
+                    </Label>
+                  </RadioGroup>
+
+                  {paymentMethod === "upi" && (
+                    <div className="mt-4 p-4 bg-muted/30 rounded-lg space-y-3 animate-in fade-in slide-in-from-top-2 text-center">
+                      <div className="space-y-1">
+                        <p className="text-xs font-bold text-muted-foreground uppercase">Scan to Pay</p>
+                        <p className="text-sm font-bold text-primary">{paymentSettings.upiId}</p>
+                      </div>
+                      {paymentSettings.qrCode ? (
+                        <div className="flex justify-center">
+                          <img src={paymentSettings.qrCode} alt="UPI QR Code" className="w-48 h-48 object-contain rounded-lg shadow-sm border bg-white p-2" />
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center justify-center p-8 bg-white rounded-lg border border-dashed">
+                          <QrCode className="w-12 h-12 text-muted-foreground opacity-20 mb-2" />
+                          <p className="text-[10px] text-muted-foreground italic">QR Code will appear here</p>
+                        </div>
+                      )}
+                      <p className="text-[10px] text-muted-foreground px-4">
+                        Please take a screenshot after payment and share it on WhatsApp with your Order ID.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="bg-white p-4 rounded-xl border shadow-sm space-y-3">
