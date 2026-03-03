@@ -30,7 +30,7 @@ export default function Admin() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === "admin123") {
+    if (password === "adminirshad5285") {
       setIsAuthenticated(true);
       toast({ title: "Login Successful" });
     } else {
@@ -85,7 +85,7 @@ export default function Admin() {
                     type="password" 
                     value={password} 
                     onChange={(e) => setPassword(e.target.value)} 
-                    placeholder="Hint: admin123"
+                    placeholder="Enter admin password"
                   />
                 </div>
                 <Button type="submit" className="w-full">Login</Button>
