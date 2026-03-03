@@ -38,6 +38,7 @@ interface StoreContextType {
   products: Product[];
   cart: CartItem[];
   orders: Order[];
+  paymentSettings: { upiId: string; qrCode: string };
   addCategory: (name: string) => void;
   deleteCategory: (id: string) => void;
   addProduct: (product: Omit<Product, 'id'>) => void;
@@ -45,6 +46,7 @@ interface StoreContextType {
   updateCartQuantity: (productId: string, delta: number) => void;
   clearCart: () => void;
   saveOrder: (order: Omit<Order, 'orderID' | 'date'>) => string;
+  updatePaymentSettings: (settings: { upiId: string; qrCode: string }) => void;
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
 }
@@ -70,6 +72,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>(defaultProducts);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [paymentSettings, setPaymentSettings] = useState({ upiId: "9897164885@upi", qrCode: "" });
   const [cartOpen, setCartOpen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -79,11 +82,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const savedProducts = localStorage.getItem('madina_products');
     const savedCart = localStorage.getItem('madina_cart');
     const savedOrders = localStorage.getItem('madina_orders');
+    const savedPayment = localStorage.getItem('madina_payment_settings');
 
     if (savedCategories) setCategories(JSON.parse(savedCategories));
     if (savedProducts) setProducts(JSON.parse(savedProducts));
     if (savedCart) setCart(JSON.parse(savedCart));
     if (savedOrders) setOrders(JSON.parse(savedOrders));
+    if (savedPayment) setPaymentSettings(JSON.parse(savedPayment));
     
     setIsLoaded(true);
   }, []);
@@ -95,8 +100,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('madina_products', JSON.stringify(products));
       localStorage.setItem('madina_cart', JSON.stringify(cart));
       localStorage.setItem('madina_orders', JSON.stringify(orders));
+      localStorage.setItem('madina_payment_settings', JSON.stringify(paymentSettings));
     }
-  }, [categories, products, cart, orders, isLoaded]);
+  }, [categories, products, cart, orders, paymentSettings, isLoaded]);
 
   const addCategory = (name: string) => {
     const newId = Math.random().toString(36).substr(2, 9);
@@ -116,6 +122,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const deleteProduct = (id: string) => {
     setProducts(products.filter((p) => p.id !== id));
     setCart(cart.filter((c) => c.productId !== id));
+  };
+
+  const updatePaymentSettings = (settings: { upiId: string; qrCode: string }) => {
+    setPaymentSettings(settings);
   };
 
   const updateCartQuantity = (productId: string, delta: number) => {
