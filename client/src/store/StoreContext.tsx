@@ -58,7 +58,8 @@ const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [categories, setCategories] = useState<Category[]>(defaultCategories);
-  const [products, setProducts] = useState<Product[]>(defaultProducts);
+  const [products, setProducts] = useState<Product[]>(defaultProducts.map(p => ({ ...p, images: [p.image || ""] })));
+  const [banners, setBanners] = useState<HeroBanner[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [paymentSettings, setPaymentSettings] = useState({ upiId: "9897164885@upi", qrCode: "" });
@@ -69,12 +70,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const savedCategories = localStorage.getItem('madina_categories');
     const savedProducts = localStorage.getItem('madina_products');
+    const savedBanners = localStorage.getItem('madina_banners');
     const savedCart = localStorage.getItem('madina_cart');
     const savedOrders = localStorage.getItem('madina_orders');
     const savedPayment = localStorage.getItem('madina_payment_settings');
 
     if (savedCategories) setCategories(JSON.parse(savedCategories));
     if (savedProducts) setProducts(JSON.parse(savedProducts));
+    if (savedBanners) setBanners(JSON.parse(savedBanners));
     if (savedCart) setCart(JSON.parse(savedCart));
     if (savedOrders) setOrders(JSON.parse(savedOrders));
     if (savedPayment) setPaymentSettings(JSON.parse(savedPayment));
@@ -87,11 +90,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (isLoaded) {
       localStorage.setItem('madina_categories', JSON.stringify(categories));
       localStorage.setItem('madina_products', JSON.stringify(products));
+      localStorage.setItem('madina_banners', JSON.stringify(banners));
       localStorage.setItem('madina_cart', JSON.stringify(cart));
       localStorage.setItem('madina_orders', JSON.stringify(orders));
       localStorage.setItem('madina_payment_settings', JSON.stringify(paymentSettings));
     }
-  }, [categories, products, cart, orders, paymentSettings, isLoaded]);
+  }, [categories, products, banners, cart, orders, paymentSettings, isLoaded]);
 
   const addCategory = (name: string) => {
     const newId = Math.random().toString(36).substr(2, 9);
@@ -100,7 +104,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const deleteCategory = (id: string) => {
     setCategories(categories.filter((c) => c.id !== id));
-    // Optionally remove products associated? We'll leave them or they can be managed
   };
 
   const addProduct = (product: Omit<Product, 'id'>) => {
@@ -111,6 +114,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const deleteProduct = (id: string) => {
     setProducts(products.filter((p) => p.id !== id));
     setCart(cart.filter((c) => c.productId !== id));
+  };
+
+  const addBanner = (image: string) => {
+    const newId = Math.random().toString(36).substr(2, 9);
+    setBanners(prev => [...(prev || []), { id: newId, image, enabled: true }]);
+  };
+
+  const deleteBanner = (id: string) => {
+    setBanners(prev => (prev || []).filter(b => b.id !== id));
+  };
+
+  const toggleBanner = (id: string) => {
+    setBanners(prev => (prev || []).map(b => b.id === id ? { ...b, enabled: !b.enabled } : b));
   };
 
   const updatePaymentSettings = (settings: { upiId: string; qrCode: string }) => {
@@ -135,7 +151,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const saveOrder = (orderData: Omit<Order, 'orderID' | 'date'>) => {
+  const saveOrder = (orderData: any) => {
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0].replace(/-/g, '');
     
@@ -144,13 +160,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('madina_order_counter', newCounter.toString());
     
     const orderID = `MIS-${dateStr}-${newCounter.toString().padStart(4, '0')}`;
-    const newOrder: Order = {
+    const newOrder = {
       ...orderData,
       orderID,
       date: now.toLocaleString(),
     };
     
-    setOrders([newOrder, ...orders]);
+    setOrders(prev => [newOrder, ...(prev || [])]);
     return orderID;
   };
 
@@ -163,15 +179,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       value={{
         categories,
         products,
+        banners: banners || [],
         cart,
-        orders,
+        orders: orders || [],
+        paymentSettings,
         addCategory,
         deleteCategory,
         addProduct,
         deleteProduct,
+        addBanner: addBanner || (() => {}),
+        deleteBanner: deleteBanner || (() => {}),
+        toggleBanner: toggleBanner || (() => {}),
         updateCartQuantity,
         clearCart,
         saveOrder,
+        updatePaymentSettings,
         cartOpen,
         setCartOpen
       }}
