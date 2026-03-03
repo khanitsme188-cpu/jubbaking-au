@@ -58,6 +58,7 @@ waitForPort = 5000
 [agent]
 stack = "MOCKUP_JS"
 mockupState = "FULLSTACK"
+integrations = ["javascript_object_storage:2.0.0"]
 
 [objectStorage]
 defaultBucketID = "replit-objstore-0e8a2692-41d3-434b-9f25-88f84cc6a722"

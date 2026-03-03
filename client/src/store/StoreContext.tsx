@@ -19,15 +19,39 @@ export type HeroBanner = {
   enabled: boolean;
 };
 
+type CartItem = {
+  productId: string;
+  quantity: number;
+};
+
+type Order = {
+  orderID: string;
+  date: string;
+  customerName: string;
+  address: string;
+  nearbyMasjid?: string;
+  mobile: string;
+  areaType: string;
+  items: { productId: string; quantity: number; name: string; price: number }[];
+  subtotal: number;
+  delivery: number;
+  discount: number;
+  total: number;
+  paymentMethod: string;
+};
+
 interface StoreContextType {
   categories: Category[];
   products: Product[];
   banners: HeroBanner[];
   cart: CartItem[];
+  orders: Order[];
   paymentSettings: { upiId: string; qrCode: string };
+  logo: string;
   addCategory: (name: string) => void;
   deleteCategory: (id: string) => void;
   addProduct: (product: Omit<Product, 'id'>) => void;
+  updateProduct: (id: string, product: Partial<Omit<Product, 'id'>>) => void;
   deleteProduct: (id: string) => void;
   addBanner: (image: string) => void;
   deleteBanner: (id: string) => void;
@@ -36,6 +60,7 @@ interface StoreContextType {
   clearCart: () => void;
   saveOrder: (order: any) => string;
   updatePaymentSettings: (settings: { upiId: string; qrCode: string }) => void;
+  updateLogo: (url: string) => void;
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
 }
@@ -48,25 +73,25 @@ const defaultCategories: Category[] = [
 ];
 
 const defaultProducts: Product[] = [
-  { id: '1', name: 'Premium Oudh Attar', price: 250, categoryId: '1', image: 'https://images.unsplash.com/photo-1616401784845-180882ba9ba8?auto=format&fit=crop&q=80&w=400&h=400' },
-  { id: '2', name: 'White Kufi Cap', price: 100, categoryId: '2', image: 'https://images.unsplash.com/photo-1584026367329-873b223010c2?auto=format&fit=crop&q=80&w=400&h=400' },
-  { id: '3', name: 'Ajwa Dates 500g', price: 600, categoryId: '4', image: 'https://images.unsplash.com/photo-1581331474665-a0b6e92e591d?auto=format&fit=crop&q=80&w=400&h=400' },
-  { id: '4', name: 'Seerat-un-Nabi Book', price: 350, categoryId: '3', image: 'https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400' },
+  { id: '1', name: 'Premium Oudh Attar', price: 250, categoryId: '1', images: ['https://images.unsplash.com/photo-1616401784845-180882ba9ba8?auto=format&fit=crop&q=80&w=400&h=400'] },
+  { id: '2', name: 'White Kufi Cap', price: 100, categoryId: '2', images: ['https://images.unsplash.com/photo-1584026367329-873b223010c2?auto=format&fit=crop&q=80&w=400&h=400'] },
+  { id: '3', name: 'Ajwa Dates 500g', price: 600, categoryId: '4', images: ['https://images.unsplash.com/photo-1581331474665-a0b6e92e591d?auto=format&fit=crop&q=80&w=400&h=400'] },
+  { id: '4', name: 'Seerat-un-Nabi Book', price: 350, categoryId: '3', images: ['https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400'] },
 ];
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [categories, setCategories] = useState<Category[]>(defaultCategories);
-  const [products, setProducts] = useState<Product[]>(defaultProducts.map(p => ({ ...p, images: [p.image || ""] })));
+  const [products, setProducts] = useState<Product[]>(defaultProducts);
   const [banners, setBanners] = useState<HeroBanner[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [paymentSettings, setPaymentSettings] = useState({ upiId: "9897164885@upi", qrCode: "" });
+  const [logo, setLogo] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Load from localStorage on mount
   useEffect(() => {
     const savedCategories = localStorage.getItem('madina_categories');
     const savedProducts = localStorage.getItem('madina_products');
@@ -74,6 +99,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const savedCart = localStorage.getItem('madina_cart');
     const savedOrders = localStorage.getItem('madina_orders');
     const savedPayment = localStorage.getItem('madina_payment_settings');
+    const savedLogo = localStorage.getItem('madina_logo');
 
     if (savedCategories) setCategories(JSON.parse(savedCategories));
     if (savedProducts) setProducts(JSON.parse(savedProducts));
@@ -81,11 +107,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (savedCart) setCart(JSON.parse(savedCart));
     if (savedOrders) setOrders(JSON.parse(savedOrders));
     if (savedPayment) setPaymentSettings(JSON.parse(savedPayment));
-    
+    if (savedLogo) setLogo(savedLogo);
+
     setIsLoaded(true);
   }, []);
 
-  // Save to localStorage when state changes
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem('madina_categories', JSON.stringify(categories));
@@ -94,8 +120,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('madina_cart', JSON.stringify(cart));
       localStorage.setItem('madina_orders', JSON.stringify(orders));
       localStorage.setItem('madina_payment_settings', JSON.stringify(paymentSettings));
+      localStorage.setItem('madina_logo', logo);
     }
-  }, [categories, products, banners, cart, orders, paymentSettings, isLoaded]);
+  }, [categories, products, banners, cart, orders, paymentSettings, logo, isLoaded]);
 
   const addCategory = (name: string) => {
     const newId = Math.random().toString(36).substr(2, 9);
@@ -111,6 +138,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setProducts([...products, { ...product, id: newId }]);
   };
 
+  const updateProduct = (id: string, updates: Partial<Omit<Product, 'id'>>) => {
+    setProducts(products.map(p => p.id === id ? { ...p, ...updates } : p));
+  };
+
   const deleteProduct = (id: string) => {
     setProducts(products.filter((p) => p.id !== id));
     setCart(cart.filter((c) => c.productId !== id));
@@ -118,19 +149,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const addBanner = (image: string) => {
     const newId = Math.random().toString(36).substr(2, 9);
-    setBanners(prev => [...(prev || []), { id: newId, image, enabled: true }]);
+    setBanners(prev => [...prev, { id: newId, image, enabled: true }]);
   };
 
   const deleteBanner = (id: string) => {
-    setBanners(prev => (prev || []).filter(b => b.id !== id));
+    setBanners(prev => prev.filter(b => b.id !== id));
   };
 
   const toggleBanner = (id: string) => {
-    setBanners(prev => (prev || []).map(b => b.id === id ? { ...b, enabled: !b.enabled } : b));
+    setBanners(prev => prev.map(b => b.id === id ? { ...b, enabled: !b.enabled } : b));
   };
 
   const updatePaymentSettings = (settings: { upiId: string; qrCode: string }) => {
     setPaymentSettings(settings);
+  };
+
+  const updateLogo = (url: string) => {
+    setLogo(url);
   };
 
   const updateCartQuantity = (productId: string, delta: number) => {
@@ -154,19 +189,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const saveOrder = (orderData: any) => {
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0].replace(/-/g, '');
-    
+
     const lastCounter = parseInt(localStorage.getItem('madina_order_counter') || '0');
     const newCounter = lastCounter + 1;
     localStorage.setItem('madina_order_counter', newCounter.toString());
-    
+
     const orderID = `MIS-${dateStr}-${newCounter.toString().padStart(4, '0')}`;
     const newOrder = {
       ...orderData,
       orderID,
       date: now.toLocaleString(),
     };
-    
-    setOrders(prev => [newOrder, ...(prev || [])]);
+
+    setOrders(prev => [newOrder, ...prev]);
     return orderID;
   };
 
@@ -179,21 +214,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       value={{
         categories,
         products,
-        banners: banners || [],
+        banners,
         cart,
-        orders: orders || [],
+        orders,
         paymentSettings,
+        logo,
         addCategory,
         deleteCategory,
         addProduct,
+        updateProduct,
         deleteProduct,
-        addBanner: addBanner || (() => {}),
-        deleteBanner: deleteBanner || (() => {}),
-        toggleBanner: toggleBanner || (() => {}),
+        addBanner,
+        deleteBanner,
+        toggleBanner,
         updateCartQuantity,
         clearCart,
         saveOrder,
         updatePaymentSettings,
+        updateLogo,
         cartOpen,
         setCartOpen
       }}
