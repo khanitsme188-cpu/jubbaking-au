@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Minus, Plus, Trash2, MessageCircle, QrCode } from "lucide-react";
+import { Minus, Plus, Trash2, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import upiQrImage from "@/assets/upi-qr.jpeg";
 
 export function CartDrawer() {
   const { cart, products, updateCartQuantity, cartOpen, setCartOpen, clearCart, saveOrder, paymentSettings } = useStore();
@@ -211,16 +212,9 @@ export function CartDrawer() {
                         <p className="text-xs font-bold text-muted-foreground uppercase">Scan to Pay</p>
                         <p className="text-sm font-bold text-primary">{paymentSettings.upiId}</p>
                       </div>
-                      {paymentSettings.qrCode ? (
-                        <div className="flex justify-center">
-                          <img src={paymentSettings.qrCode} alt="UPI QR Code" className="w-48 h-48 object-contain rounded-lg shadow-sm border bg-white p-2" />
-                        </div>
-                      ) : (
-                        <div className="flex flex-col items-center justify-center p-8 bg-white rounded-lg border border-dashed">
-                          <QrCode className="w-12 h-12 text-muted-foreground opacity-20 mb-2" />
-                          <p className="text-[10px] text-muted-foreground italic">QR Code will appear here</p>
-                        </div>
-                      )}
+                      <div className="flex justify-center">
+                        <img src={upiQrImage} alt="UPI QR Code" className="w-48 h-48 object-contain rounded-lg shadow-sm border bg-white p-2" />
+                      </div>
                       <p className="text-[10px] text-muted-foreground px-4">
                         Please take a screenshot after payment and share it on WhatsApp with your Order ID.
                       </p>
