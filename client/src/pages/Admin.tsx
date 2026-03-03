@@ -15,7 +15,21 @@ export default function Admin() {
   const [password, setPassword] = useState("");
   const { toast } = useToast();
 
-  const { categories, products, orders, addCategory, deleteCategory, addProduct, deleteProduct } = useStore();
+  const { 
+    categories, 
+    products, 
+    addCategory, 
+    deleteCategory, 
+    addProduct, 
+    deleteProduct,
+    paymentSettings,
+    updatePaymentSettings,
+    orders = [], 
+    banners = [],
+    addBanner,
+    deleteBanner,
+    toggleBanner
+  } = useStore();
 
   // Category State
   const [newCategoryName, setNewCategoryName] = useState("");
@@ -54,7 +68,7 @@ export default function Admin() {
       name: newProductName,
       price: Number(newProductPrice),
       categoryId: newProductCategoryId,
-      image: newProductImage || "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400"
+      images: newProductImage.split('\n').filter(url => url.trim() !== "") || ["https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400"]
     });
     setNewProductName("");
     setNewProductPrice("");
@@ -104,12 +118,77 @@ export default function Admin() {
         <h1 className="text-3xl font-serif font-bold text-primary mb-8">Admin Dashboard</h1>
 
         <Tabs defaultValue="products" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-8 h-12">
-            <TabsTrigger value="products" className="text-base font-medium">Manage Products</TabsTrigger>
-            <TabsTrigger value="categories" className="text-base font-medium">Manage Categories</TabsTrigger>
-            <TabsTrigger value="orders" className="text-base font-medium">Order History</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4 mb-8 h-12">
+            <TabsTrigger value="products" className="text-base font-medium">Products</TabsTrigger>
+            <TabsTrigger value="categories" className="text-base font-medium">Categories</TabsTrigger>
+            <TabsTrigger value="banners" className="text-base font-medium">Banners</TabsTrigger>
+            <TabsTrigger value="orders" className="text-base font-medium">Orders</TabsTrigger>
             <TabsTrigger value="settings" className="text-base font-medium">Settings</TabsTrigger>
           </TabsList>
+          
+          <TabsContent value="banners" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Add Hero Banner</CardTitle>
+                <CardDescription>Upload images for the home page carousel</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex gap-4">
+                  <Input 
+                    placeholder="Banner Image URL" 
+                    id="newBannerImage"
+                  />
+                  <Button onClick={() => {
+                    const input = document.getElementById('newBannerImage') as HTMLInputElement;
+                    if (input.value) {
+                      addBanner(input.value);
+                      input.value = "";
+                      toast({ title: "Banner added" });
+                    }
+                  }} className="bg-secondary text-primary hover:bg-secondary/80">Add Banner</Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Existing Banners</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {banners.map(banner => (
+                    <div key={banner.id} className="relative group rounded-xl overflow-hidden border bg-white shadow-sm">
+                      <img src={banner.image} alt="Banner" className="w-full h-40 object-cover" />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        <Button 
+                          variant={banner.enabled ? "default" : "secondary"}
+                          size="sm"
+                          onClick={() => toggleBanner(banner.id)}
+                        >
+                          {banner.enabled ? "Disable" : "Enable"}
+                        </Button>
+                        <Button 
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => deleteBanner(banner.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                      {!banner.enabled && (
+                        <div className="absolute top-2 right-2 bg-destructive text-destructive-foreground text-[10px] px-2 py-0.5 rounded-full font-bold uppercase">
+                          Disabled
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  {banners.length === 0 && (
+                    <p className="text-center text-muted-foreground py-8 col-span-full">No banners found.</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
           
           <TabsContent value="settings" className="space-y-6">
             <Card>
@@ -283,8 +362,13 @@ export default function Admin() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Image URL (Optional)</Label>
-                    <Input value={newProductImage} onChange={(e) => setNewProductImage(e.target.value)} placeholder="https://..." />
+                    <Label>Images (One URL per line) *</Label>
+                    <textarea 
+                      className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      value={newProductImage} 
+                      onChange={(e) => setNewProductImage(e.target.value)} 
+                      placeholder="https://image1.png&#10;https://image2.png"
+                    />
                   </div>
                 </div>
                 <Button onClick={handleAddProduct} className="mt-6 w-full bg-secondary text-primary hover:bg-secondary/80">Add Product</Button>
@@ -309,7 +393,7 @@ export default function Admin() {
                   {filteredProducts.map(product => (
                     <div key={product.id} className="flex items-center gap-4 p-3 border rounded-lg hover:bg-muted/50 transition-colors">
                       <div className="h-12 w-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
-                        <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+                        <img src={product.images?.[0] || ""} alt={product.name} className="w-full h-full object-cover" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-medium truncate">{product.name}</h4>
