@@ -10,42 +10,31 @@ export type Product = {
   name: string;
   price: number;
   categoryId: string;
+  images: string[];
+};
+
+export type HeroBanner = {
+  id: string;
   image: string;
-};
-
-export type CartItem = {
-  productId: string;
-  quantity: number;
-};
-
-export type Order = {
-  orderID: string;
-  date: string;
-  customerName: string;
-  address: string;
-  nearbyMasjid: string;
-  mobile: string;
-  areaType: string;
-  items: (CartItem & { name: string; price: number })[];
-  subtotal: number;
-  delivery: number;
-  discount: number;
-  total: number;
+  enabled: boolean;
 };
 
 interface StoreContextType {
   categories: Category[];
   products: Product[];
+  banners: HeroBanner[];
   cart: CartItem[];
-  orders: Order[];
   paymentSettings: { upiId: string; qrCode: string };
   addCategory: (name: string) => void;
   deleteCategory: (id: string) => void;
   addProduct: (product: Omit<Product, 'id'>) => void;
   deleteProduct: (id: string) => void;
+  addBanner: (image: string) => void;
+  deleteBanner: (id: string) => void;
+  toggleBanner: (id: string) => void;
   updateCartQuantity: (productId: string, delta: number) => void;
   clearCart: () => void;
-  saveOrder: (order: Omit<Order, 'orderID' | 'date'>) => string;
+  saveOrder: (order: any) => string;
   updatePaymentSettings: (settings: { upiId: string; qrCode: string }) => void;
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
