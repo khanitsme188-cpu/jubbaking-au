@@ -20,6 +20,7 @@ export function CartDrawer() {
   const [mobile, setMobile] = useState("");
   const [areaType, setAreaType] = useState<"town" | "village">("town");
   const [couponCode, setCouponCode] = useState("");
+  const [couponApplied, setCouponApplied] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "upi">("cod");
 
   const cartItems = cart.map(item => {
@@ -39,9 +40,8 @@ export function CartDrawer() {
     }
   }
 
-  // Coupon Logic
-  const isCouponApplied = couponCode.toUpperCase() === "RAMADAN10" && subtotal >= 300;
-  const discount = isCouponApplied ? subtotal * 0.1 : 0;
+  const isCouponValid = couponApplied && couponCode.toUpperCase() === "RAMADAN10" && subtotal >= 300;
+  const discount = isCouponValid ? subtotal * 0.1 : 0;
   
   const total = subtotal + deliveryFee - discount;
 
@@ -109,6 +109,7 @@ export function CartDrawer() {
     setMasjid("");
     setMobile("");
     setCouponCode("");
+    setCouponApplied(false);
     clearCart();
     setCartOpen(false);
   };
@@ -243,10 +244,22 @@ export function CartDrawer() {
                       <Input 
                         placeholder="Coupon Code" 
                         value={couponCode} 
-                        onChange={(e) => setCouponCode(e.target.value)}
+                        onChange={(e) => { setCouponCode(e.target.value); setCouponApplied(false); }}
                         className="h-8 text-xs uppercase"
                       />
-                      <Button size="sm" variant="secondary" className="h-8 text-xs px-3 bg-secondary text-primary hover:bg-secondary/80">Apply</Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="h-8 text-xs px-3 bg-secondary text-primary hover:bg-secondary/80"
+                        onClick={() => {
+                          if (couponCode.toUpperCase() === "RAMADAN10" && subtotal >= 300) {
+                            setCouponApplied(true);
+                          } else {
+                            setCouponApplied(false);
+                            alert(subtotal < 300 ? "Minimum order of Rs 300 required for this coupon." : "Invalid coupon code.");
+                          }
+                        }}
+                      >Apply</Button>
                     </div>
                   )}
 
