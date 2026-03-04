@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, jsonb, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -19,7 +19,9 @@ export const products = pgTable("products", {
   images: jsonb("images").$type<string[]>().default([]),
   stock: integer("stock").default(-1),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  index("idx_products_category_id").on(table.categoryId),
+]);
 
 export const categories = pgTable("categories", {
   id: varchar("id", { length: 36 }).primaryKey().default(sql`gen_random_uuid()`),
@@ -33,7 +35,9 @@ export const reviews = pgTable("reviews", {
   comment: text("comment").default(""),
   customerName: text("customer_name").default("Anonymous"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  index("idx_reviews_product_id").on(table.productId),
+]);
 
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,

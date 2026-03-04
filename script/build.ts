@@ -9,6 +9,7 @@ const allowlist = [
   "@google-cloud/storage",
   "axios",
   "connect-pg-simple",
+  "compression",
   "cors",
   "date-fns",
   "drizzle-orm",

@@ -1,7 +1,7 @@
 import { db } from "./db";
 import { products, categories, reviews } from "@shared/schema";
 import type { Product, InsertProduct, Category, InsertCategory, Review, InsertReview } from "@shared/schema";
-import { eq, desc, avg } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
   getProducts(): Promise<Product[]>;
@@ -79,23 +79,30 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAverageRating(productId: string): Promise<{ avg: number; count: number }> {
-    const productReviews = await db.select().from(reviews).where(eq(reviews.productId, productId));
-    if (productReviews.length === 0) return { avg: 0, count: 0 };
-    const total = productReviews.reduce((sum, r) => sum + r.rating, 0);
-    return { avg: Math.round((total / productReviews.length) * 10) / 10, count: productReviews.length };
+    const result = await db
+      .select({
+        avg: sql<number>`COALESCE(ROUND(AVG(${reviews.rating})::numeric, 1), 0)`,
+        count: sql<number>`COUNT(*)::int`,
+      })
+      .from(reviews)
+      .where(eq(reviews.productId, productId));
+    const row = result[0];
+    return { avg: Number(row?.avg ?? 0), count: Number(row?.count ?? 0) };
   }
 
   async getAllProductRatings(): Promise<Record<string, { avg: number; count: number }>> {
-    const allReviews = await db.select().from(reviews);
-    const map: Record<string, { total: number; count: number }> = {};
-    for (const r of allReviews) {
-      if (!map[r.productId]) map[r.productId] = { total: 0, count: 0 };
-      map[r.productId].total += r.rating;
-      map[r.productId].count += 1;
-    }
+    const rows = await db
+      .select({
+        productId: reviews.productId,
+        avg: sql<number>`ROUND(AVG(${reviews.rating})::numeric, 1)`,
+        count: sql<number>`COUNT(*)::int`,
+      })
+      .from(reviews)
+      .groupBy(reviews.productId);
+
     const result: Record<string, { avg: number; count: number }> = {};
-    for (const [pid, data] of Object.entries(map)) {
-      result[pid] = { avg: Math.round((data.total / data.count) * 10) / 10, count: data.count };
+    for (const row of rows) {
+      result[row.productId] = { avg: Number(row.avg), count: Number(row.count) };
     }
     return result;
   }

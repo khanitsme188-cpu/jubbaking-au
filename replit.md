@@ -87,4 +87,5 @@ E-commerce web app for "Madina Islamic Store" — an Islamic products store with
 - Object Storage: `DEFAULT_OBJECT_STORAGE_BUCKET_ID`, `PUBLIC_OBJECT_SEARCH_PATHS`
 - Server runs on port 5000
 - Build: `npm run build` → `dist/index.cjs`
-- Deploy: VM target (for WebSocket support)
+- Deploy: Autoscale target, `npm run start` → `node dist/index.cjs`
+- Performance: gzip compression, static asset caching (1y for hashed assets), SQL-based aggregation, database indexes on foreign keys, lazy-loaded images
