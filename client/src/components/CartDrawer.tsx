@@ -43,7 +43,7 @@ export function CartDrawer() {
     return { ...item, product };
   }).filter(item => item.product !== undefined);
 
-  const subtotal = cartItems.reduce((sum, item) => sum + (item.product!.price * item.quantity), 0);
+  const subtotal = cartItems.reduce((sum, item) => sum + ((item.product!.sellingPrice || item.product!.price) * item.quantity), 0);
 
   let deliveryFee = 0;
   if (subtotal > 0) {
@@ -69,7 +69,7 @@ export function CartDrawer() {
       productId: item.productId,
       quantity: item.quantity,
       name: item.product!.name,
-      price: item.product!.price
+      price: item.product!.sellingPrice || item.product!.price
     })),
     subtotal,
     delivery: deliveryFee,
@@ -83,7 +83,8 @@ export function CartDrawer() {
     let message = `*Order ID: ${orderID}*\n\nAssalamualaikum Warahmatullahi Wabarakatuhu\n\nI would like to place the following order:\nMain apna order place karna chahta hoon:\n\n`;
 
     cartItems.forEach(item => {
-      message += `• ${item.product!.name} x ${item.quantity} (Rs ${item.product!.price * item.quantity})\n`;
+      const itemPrice = item.product!.sellingPrice || item.product!.price;
+      message += `• ${item.product!.name} x ${item.quantity} (₹${itemPrice * item.quantity})\n`;
     });
 
     message += `\n*Customer Details*\n`;
@@ -174,7 +175,7 @@ export function CartDrawer() {
                     <img src={item.product!.images?.[0] || "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400"} alt={item.product!.name} className="w-16 h-16 rounded-md object-cover" />
                     <div className="flex-1 min-w-0">
                       <h4 className="font-medium text-sm truncate">{item.product!.name}</h4>
-                      <p className="text-sm font-bold text-primary">Rs {item.product!.price * item.quantity}</p>
+                      <p className="text-sm font-bold text-primary">₹{(item.product!.sellingPrice || item.product!.price) * item.quantity}</p>
                     </div>
                     <div className="flex items-center gap-2 bg-muted rounded-md p-1">
                       <Button variant="ghost" size="icon" className="h-7 w-7 text-primary hover:bg-white" onClick={() => updateCartQuantity(item.productId, -1)}>
