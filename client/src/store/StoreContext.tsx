@@ -73,24 +73,34 @@ interface StoreContextType {
   addProduct: (product: Omit<Product, 'id'>) => Promise<void>;
   updateProduct: (id: string, product: Partial<Omit<Product, 'id'>>) => Promise<void>;
   deleteProduct: (id: string) => Promise<void>;
-  addBanner: (image: string) => void;
-  deleteBanner: (id: string) => void;
-  toggleBanner: (id: string) => void;
+  addBanner: (image: string) => Promise<void>;
+  deleteBanner: (id: string) => Promise<void>;
+  toggleBanner: (id: string) => Promise<void>;
   updateCartQuantity: (productId: string, delta: number) => void;
   clearCart: () => void;
-  saveOrder: (order: any) => string;
-  updateOrderStatus: (orderID: string, status: string) => void;
-  updatePaymentSettings: (settings: PaymentSettings) => void;
-  updateLogo: (url: string) => void;
-  toggleWishlist: (productId: string) => void;
+  saveOrder: (order: any) => Promise<string>;
+  updateOrderStatus: (orderID: string, status: string) => Promise<void>;
+  updatePaymentSettings: (settings: PaymentSettings) => Promise<void>;
+  updateLogo: (url: string) => Promise<void>;
+  toggleWishlist: (productId: string) => Promise<void>;
   addRecentlyViewed: (productId: string) => void;
   refreshRatings: () => Promise<void>;
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
   refreshProducts: () => Promise<void>;
+  refreshOrders: () => Promise<void>;
 }
 
 const ADMIN_PASSWORD = "adminirshad5285";
+
+function getDeviceId(): string {
+  let deviceId = localStorage.getItem('madina_device_id');
+  if (!deviceId) {
+    deviceId = crypto.randomUUID();
+    localStorage.setItem('madina_device_id', deviceId);
+  }
+  return deviceId;
+}
 
 function adminHeaders() {
   return {
@@ -118,6 +128,10 @@ function normalizeCategory(c: any): Category {
   return { id: c.id, name: c.name };
 }
 
+function normalizeBanner(b: any): HeroBanner {
+  return { id: b.id, image: b.image, enabled: b.enabled !== false };
+}
+
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -135,6 +149,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const deviceId = useRef(getDeviceId());
 
   const fetchProducts = useCallback(async () => {
     try {
@@ -169,6 +184,78 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
     } catch (err) {
       console.error("Failed to fetch ratings:", err);
+    }
+  }, []);
+
+  const fetchBanners = useCallback(async () => {
+    try {
+      const res = await fetch("/api/banners");
+      if (res.ok) {
+        const data = await res.json();
+        setBanners(data.map(normalizeBanner));
+      }
+    } catch (err) {
+      console.error("Failed to fetch banners:", err);
+    }
+  }, []);
+
+  const fetchOrders = useCallback(async () => {
+    try {
+      const res = await fetch("/api/orders", { headers: adminHeaders() });
+      if (res.ok) {
+        const data = await res.json();
+        setOrders(data.map((o: any) => ({
+          orderID: o.orderID || o.order_id,
+          date: o.createdAt || o.created_at || o.date,
+          customerName: o.customerName || o.customer_name,
+          address: o.address,
+          nearbyMasjid: o.nearbyMasjid || o.nearby_masjid || "",
+          mobile: o.phone || o.mobile,
+          areaType: o.areaType || o.area_type || "",
+          items: o.items,
+          subtotal: o.subtotal,
+          delivery: o.delivery || 0,
+          discount: o.discount || 0,
+          total: o.total,
+          paymentMethod: o.paymentMethod || o.payment_method,
+          paymentStatus: o.paymentStatus || o.payment_status || "Pending Payment",
+        })));
+      }
+    } catch (err) {
+      console.error("Failed to fetch orders:", err);
+    }
+  }, []);
+
+  const fetchStoreSettings = useCallback(async () => {
+    try {
+      const res = await fetch("/api/store-settings");
+      if (res.ok) {
+        const data = await res.json();
+        if (data.upiId || data.storeName || data.qrCode) {
+          setPaymentSettings({
+            upiId: data.upiId || "9897164885@upi",
+            qrCode: data.qrCode || "",
+            storeName: data.storeName || "Madina Islamic Store",
+          });
+        }
+        if (data.logo) {
+          setLogo(data.logo);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to fetch store settings:", err);
+    }
+  }, []);
+
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/wishlist/${deviceId.current}`);
+      if (res.ok) {
+        const data = await res.json();
+        setWishlist(data);
+      }
+    } catch (err) {
+      console.error("Failed to fetch wishlist:", err);
     }
   }, []);
 
@@ -209,6 +296,31 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           case "CATEGORY_DELETED":
             setCategories(prev => prev.filter(c => c.id !== msg.payload.id));
             break;
+          case "BANNER_ADDED":
+            setBanners(prev => {
+              const exists = prev.some(b => b.id === msg.payload.id);
+              if (exists) return prev;
+              return [...prev, normalizeBanner(msg.payload)];
+            });
+            break;
+          case "BANNER_UPDATED":
+            setBanners(prev => prev.map(b => b.id === msg.payload.id ? normalizeBanner(msg.payload) : b));
+            break;
+          case "BANNER_DELETED":
+            setBanners(prev => prev.filter(b => b.id !== msg.payload.id));
+            break;
+          case "SETTINGS_UPDATED":
+            if (msg.payload.upiId || msg.payload.storeName) {
+              setPaymentSettings({
+                upiId: msg.payload.upiId || "9897164885@upi",
+                qrCode: msg.payload.qrCode || "",
+                storeName: msg.payload.storeName || "Madina Islamic Store",
+              });
+            }
+            if (msg.payload.logo) {
+              setLogo(msg.payload.logo);
+            }
+            break;
         }
       } catch {}
     };
@@ -226,26 +338,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const savedBanners = localStorage.getItem('madina_banners');
     const savedCart = localStorage.getItem('madina_cart');
-    const savedOrders = localStorage.getItem('madina_orders');
-    const savedPayment = localStorage.getItem('madina_payment_settings');
-    const savedLogo = localStorage.getItem('madina_logo');
-    const savedWishlist = localStorage.getItem('madina_wishlist');
     const savedRecent = localStorage.getItem('madina_recently_viewed');
 
-    if (savedBanners) setBanners(JSON.parse(savedBanners));
     if (savedCart) setCart(JSON.parse(savedCart));
-    if (savedOrders) setOrders(JSON.parse(savedOrders));
-    if (savedPayment) {
-      const parsed = JSON.parse(savedPayment);
-      setPaymentSettings({ storeName: "Madina Islamic Store", ...parsed });
-    }
-    if (savedLogo) setLogo(savedLogo);
-    if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
     if (savedRecent) setRecentlyViewed(JSON.parse(savedRecent));
 
-    Promise.all([fetchProducts(), fetchCategories(), fetchRatings()]).then(() => {
+    Promise.all([
+      fetchProducts(),
+      fetchCategories(),
+      fetchRatings(),
+      fetchBanners(),
+      fetchStoreSettings(),
+      fetchWishlist(),
+    ]).then(() => {
       setIsLoaded(true);
     });
 
@@ -255,19 +361,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (wsRef.current) wsRef.current.close();
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
     };
-  }, [fetchProducts, fetchCategories, fetchRatings, connectWebSocket]);
+  }, [fetchProducts, fetchCategories, fetchRatings, fetchBanners, fetchStoreSettings, fetchWishlist, connectWebSocket]);
 
   useEffect(() => {
     if (isLoaded) {
-      localStorage.setItem('madina_banners', JSON.stringify(banners));
       localStorage.setItem('madina_cart', JSON.stringify(cart));
-      localStorage.setItem('madina_orders', JSON.stringify(orders));
-      localStorage.setItem('madina_payment_settings', JSON.stringify(paymentSettings));
-      localStorage.setItem('madina_logo', logo);
-      localStorage.setItem('madina_wishlist', JSON.stringify(wishlist));
       localStorage.setItem('madina_recently_viewed', JSON.stringify(recentlyViewed));
     }
-  }, [banners, cart, orders, paymentSettings, logo, wishlist, recentlyViewed, isLoaded]);
+  }, [cart, recentlyViewed, isLoaded]);
 
   const addCategory = async (name: string) => {
     try {
@@ -371,33 +472,109 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const addBanner = (image: string) => {
-    const newId = Math.random().toString(36).substr(2, 9);
-    setBanners(prev => [...prev, { id: newId, image, enabled: true }]);
+  const addBanner = async (image: string) => {
+    try {
+      const res = await fetch("/api/banners", {
+        method: "POST",
+        headers: adminHeaders(),
+        body: JSON.stringify({ image }),
+      });
+      if (res.ok) {
+        const newBanner = await res.json();
+        setBanners(prev => {
+          const exists = prev.some(b => b.id === newBanner.id);
+          if (exists) return prev;
+          return [...prev, normalizeBanner(newBanner)];
+        });
+      }
+    } catch (err) {
+      console.error("Failed to add banner:", err);
+    }
   };
 
-  const deleteBanner = (id: string) => {
-    setBanners(prev => prev.filter(b => b.id !== id));
+  const deleteBanner = async (id: string) => {
+    try {
+      const res = await fetch(`/api/banners/${id}`, {
+        method: "DELETE",
+        headers: adminHeaders(),
+      });
+      if (res.ok) {
+        setBanners(prev => prev.filter(b => b.id !== id));
+      }
+    } catch (err) {
+      console.error("Failed to delete banner:", err);
+    }
   };
 
-  const toggleBanner = (id: string) => {
-    setBanners(prev => prev.map(b => b.id === id ? { ...b, enabled: !b.enabled } : b));
+  const toggleBanner = async (id: string) => {
+    const banner = banners.find(b => b.id === id);
+    if (!banner) return;
+    try {
+      const res = await fetch(`/api/banners/${id}`, {
+        method: "PUT",
+        headers: adminHeaders(),
+        body: JSON.stringify({ enabled: !banner.enabled }),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setBanners(prev => prev.map(b => b.id === id ? normalizeBanner(updated) : b));
+      }
+    } catch (err) {
+      console.error("Failed to toggle banner:", err);
+    }
   };
 
-  const updatePaymentSettings = (settings: PaymentSettings) => {
-    setPaymentSettings(settings);
+  const updatePaymentSettings = async (settings: PaymentSettings) => {
+    try {
+      const res = await fetch("/api/store-settings", {
+        method: "PUT",
+        headers: adminHeaders(),
+        body: JSON.stringify({
+          upiId: settings.upiId,
+          qrCode: settings.qrCode,
+          storeName: settings.storeName,
+        }),
+      });
+      if (res.ok) {
+        setPaymentSettings(settings);
+      }
+    } catch (err) {
+      console.error("Failed to update payment settings:", err);
+    }
   };
 
-  const updateLogo = (url: string) => {
-    setLogo(url);
+  const updateLogo = async (url: string) => {
+    try {
+      const res = await fetch("/api/store-settings", {
+        method: "PUT",
+        headers: adminHeaders(),
+        body: JSON.stringify({ logo: url }),
+      });
+      if (res.ok) {
+        setLogo(url);
+      }
+    } catch (err) {
+      console.error("Failed to update logo:", err);
+    }
   };
 
-  const toggleWishlist = (productId: string) => {
-    setWishlist(prev =>
-      prev.includes(productId)
-        ? prev.filter(id => id !== productId)
-        : [...prev, productId]
-    );
+  const toggleWishlist = async (productId: string) => {
+    const isInWishlist = wishlist.includes(productId);
+    try {
+      if (isInWishlist) {
+        await fetch(`/api/wishlist/${deviceId.current}/${productId}`, { method: "DELETE" });
+        setWishlist(prev => prev.filter(id => id !== productId));
+      } else {
+        await fetch("/api/wishlist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ deviceId: deviceId.current, productId }),
+        });
+        setWishlist(prev => [...prev, productId]);
+      }
+    } catch (err) {
+      console.error("Failed to toggle wishlist:", err);
+    }
   };
 
   const addRecentlyViewed = (productId: string) => {
@@ -432,34 +609,77 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const saveOrder = (orderData: any) => {
-    const now = new Date();
-    const dateStr = now.toISOString().split('T')[0].replace(/-/g, '');
-
-    const lastCounter = parseInt(localStorage.getItem('madina_order_counter') || '0');
-    const newCounter = lastCounter + 1;
-    localStorage.setItem('madina_order_counter', newCounter.toString());
-
-    const orderID = `MIS-${dateStr}-${newCounter.toString().padStart(4, '0')}`;
-    const newOrder = {
-      ...orderData,
-      orderID,
-      date: now.toLocaleString(),
-      paymentStatus: orderData.paymentStatus || "Pending Payment",
-    };
-
-    setOrders(prev => [newOrder, ...prev]);
-    return orderID;
+  const saveOrder = async (orderData: any) => {
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: orderData.customerName,
+          phone: orderData.mobile || orderData.phone,
+          address: orderData.address,
+          nearbyMasjid: orderData.nearbyMasjid || "",
+          areaType: orderData.areaType || "",
+          items: orderData.items,
+          subtotal: orderData.subtotal,
+          delivery: orderData.delivery || 0,
+          discount: orderData.discount || 0,
+          total: orderData.total,
+          paymentMethod: orderData.paymentMethod,
+          paymentStatus: orderData.paymentStatus || "Pending Payment",
+        }),
+      });
+      if (res.ok) {
+        const newOrder = await res.json();
+        const orderID = newOrder.orderID || newOrder.order_id;
+        setOrders(prev => [{
+          orderID,
+          date: newOrder.createdAt || newOrder.created_at || new Date().toLocaleString(),
+          customerName: orderData.customerName,
+          address: orderData.address,
+          nearbyMasjid: orderData.nearbyMasjid || "",
+          mobile: orderData.mobile || orderData.phone,
+          areaType: orderData.areaType || "",
+          items: orderData.items,
+          subtotal: orderData.subtotal,
+          delivery: orderData.delivery || 0,
+          discount: orderData.discount || 0,
+          total: orderData.total,
+          paymentMethod: orderData.paymentMethod,
+          paymentStatus: orderData.paymentStatus || "Pending Payment",
+        }, ...prev]);
+        return orderID;
+      }
+      throw new Error("Failed to save order");
+    } catch (err) {
+      console.error("Failed to save order:", err);
+      throw err;
+    }
   };
 
-  const updateOrderStatus = (orderID: string, status: string) => {
-    setOrders(prev => prev.map(o => o.orderID === orderID ? { ...o, paymentStatus: status } : o));
+  const updateOrderStatus = async (orderID: string, status: string) => {
+    try {
+      const res = await fetch(`/api/orders/${orderID}/status`, {
+        method: "PUT",
+        headers: adminHeaders(),
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        setOrders(prev => prev.map(o => o.orderID === orderID ? { ...o, paymentStatus: status } : o));
+      }
+    } catch (err) {
+      console.error("Failed to update order status:", err);
+    }
   };
 
   const clearCart = () => setCart([]);
 
   const refreshProducts = async () => {
     await Promise.all([fetchProducts(), fetchCategories()]);
+  };
+
+  const refreshOrders = async () => {
+    await fetchOrders();
   };
 
   if (!isLoaded) return null;
@@ -497,6 +717,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         cartOpen,
         setCartOpen,
         refreshProducts,
+        refreshOrders,
       }}
     >
       {children}

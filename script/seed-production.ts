@@ -15,6 +15,7 @@ async function seedProduction() {
 
     console.log("Replacing old production data with current data...");
 
+    await pool.query("DELETE FROM wishlist_items");
     await pool.query("DELETE FROM reviews");
     await pool.query("DELETE FROM products");
     await pool.query("DELETE FROM categories");
@@ -48,6 +49,16 @@ async function seedProduction() {
       ON CONFLICT (id) DO NOTHING
     `);
     console.log("Reviews seeded.");
+
+    await pool.query(`
+      INSERT INTO store_settings (id, key, value) VALUES
+        (gen_random_uuid(), 'upiId', '9897164885@upi'),
+        (gen_random_uuid(), 'storeName', 'Madina Islamic Store'),
+        (gen_random_uuid(), 'qrCode', ''),
+        (gen_random_uuid(), 'logo', '')
+      ON CONFLICT (key) DO NOTHING
+    `);
+    console.log("Store settings seeded.");
 
     console.log("Production database seeded successfully!");
   } catch (err) {

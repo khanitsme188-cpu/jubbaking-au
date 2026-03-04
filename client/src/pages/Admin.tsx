@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useStore } from "@/store/StoreContext";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,8 @@ export default function Admin() {
     toggleBanner,
     logo,
     updateLogo,
-    updateOrderStatus
+    updateOrderStatus,
+    refreshOrders
   } = useStore();
 
   const { uploadImage, uploadMultipleImages, isUploading, progress } = useImageUpload();
@@ -55,6 +56,12 @@ export default function Admin() {
   const productFileRef = useRef<HTMLInputElement>(null);
   const bannerFileRef = useRef<HTMLInputElement>(null);
   const logoFileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      refreshOrders();
+    }
+  }, [isAuthenticated]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
