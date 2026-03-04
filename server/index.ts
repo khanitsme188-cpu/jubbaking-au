@@ -12,16 +12,6 @@ declare module "http" {
   }
 }
 
-app.use(
-  express.json({
-    verify: (req, _res, buf) => {
-      req.rawBody = buf;
-    },
-  }),
-);
-
-app.use(express.urlencoded({ extended: false }));
-
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
     hour: "numeric",
@@ -32,6 +22,25 @@ export function log(message: string, source = "express") {
 
   console.log(`${formattedTime} [${source}] ${message}`);
 }
+
+let appReady = false;
+
+app.get("/", (req, res, next) => {
+  if (!appReady) {
+    return res.status(200).type("text/html").send("<html><body>OK</body></html>");
+  }
+  next();
+});
+
+app.use(
+  express.json({
+    verify: (req, _res, buf) => {
+      req.rawBody = buf;
+    },
+  }),
+);
+
+app.use(express.urlencoded({ extended: false }));
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -59,15 +68,6 @@ app.use((req, res, next) => {
   next();
 });
 
-let appReady = false;
-
-app.use((req, res, next) => {
-  if (!appReady && req.path === "/" && req.method === "GET") {
-    return res.status(200).send("OK");
-  }
-  next();
-});
-
 const port = parseInt(process.env.PORT || "5000", 10);
 httpServer.listen(
   {
@@ -81,28 +81,32 @@ httpServer.listen(
 );
 
 (async () => {
-  await registerRoutes(httpServer, app);
+  try {
+    await registerRoutes(httpServer, app);
 
-  app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
+    app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
+      const status = err.status || err.statusCode || 500;
+      const message = err.message || "Internal Server Error";
 
-    console.error("Internal Server Error:", err);
+      console.error("Internal Server Error:", err);
 
-    if (res.headersSent) {
-      return next(err);
+      if (res.headersSent) {
+        return next(err);
+      }
+
+      return res.status(status).json({ message });
+    });
+
+    if (process.env.NODE_ENV === "production") {
+      serveStatic(app);
+    } else {
+      const { setupVite } = await import("./vite");
+      await setupVite(httpServer, app);
     }
 
-    return res.status(status).json({ message });
-  });
-
-  if (process.env.NODE_ENV === "production") {
-    serveStatic(app);
-  } else {
-    const { setupVite } = await import("./vite");
-    await setupVite(httpServer, app);
+    appReady = true;
+    log("application fully initialized");
+  } catch (err) {
+    console.error("Failed to initialize application:", err);
   }
-
-  appReady = true;
-  log("application fully initialized");
 })();
