@@ -59,6 +59,9 @@ export function CartDrawer() {
 
   const total = subtotal + deliveryFee - discount;
 
+  const minOrderValue = areaType === "town" ? 100 : 200;
+  const isBelowMinOrder = subtotal > 0 && subtotal < minOrderValue;
+
   const buildOrderData = () => ({
     customerName: name,
     address,
@@ -116,6 +119,10 @@ export function CartDrawer() {
   };
 
   const handleUpiPayNow = () => {
+    if (isBelowMinOrder) {
+      alert(`Minimum order value is ₹${minOrderValue} for ${areaType === "town" ? "Town" : "Village"} delivery.`);
+      return;
+    }
     if (!name || !address || !mobile) {
       alert("Please fill in Name, Address, and Mobile number");
       return;
@@ -141,6 +148,10 @@ export function CartDrawer() {
   };
 
   const handleWhatsAppOrder = () => {
+    if (isBelowMinOrder) {
+      alert(`Minimum order value is ₹${minOrderValue} for ${areaType === "town" ? "Town" : "Village"} delivery.`);
+      return;
+    }
     if (!name || !address || !mobile) {
       alert("Please fill in Name, Address, and Mobile number");
       return;
@@ -317,8 +328,19 @@ export function CartDrawer() {
 
                   <div className="flex justify-between items-center text-lg font-bold text-primary">
                     <span>Total Amount</span>
-                    <span>Rs {total}</span>
+                    <span>₹{total}</span>
                   </div>
+
+                  {isBelowMinOrder && (
+                    <div className="bg-red-50 border border-red-200 rounded-lg p-3 mt-2 text-center">
+                      <p className="text-red-600 text-xs font-semibold">
+                        Minimum order value is ₹{minOrderValue} for {areaType === "town" ? "Town" : "Village"} delivery.
+                      </p>
+                      <p className="text-red-400 text-[10px] mt-0.5">
+                        Add ₹{minOrderValue - subtotal} more to place your order.
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -330,25 +352,28 @@ export function CartDrawer() {
             {paymentMethod === "upi" ? (
               <Button
                 onClick={handleUpiPayNow}
-                className="w-full bg-[#5F2EEA] hover:bg-[#5F2EEA]/90 text-white py-6 text-lg font-semibold rounded-xl shadow-md transition-transform active:scale-[0.98]"
+                disabled={isBelowMinOrder}
+                className="w-full bg-[#5F2EEA] hover:bg-[#5F2EEA]/90 text-white py-6 text-lg font-semibold rounded-xl shadow-md transition-transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="button-pay-upi"
               >
                 <Smartphone className="w-5 h-5 mr-2" />
-                Pay Now via UPI - Rs {total}
+                Pay Now via UPI - ₹{total}
               </Button>
             ) : (
               <Button
                 onClick={handleWhatsAppOrder}
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-6 text-lg font-semibold rounded-xl shadow-md transition-transform active:scale-[0.98]"
+                disabled={isBelowMinOrder}
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-6 text-lg font-semibold rounded-xl shadow-md transition-transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="button-place-order-cod"
               >
-                Place Order (COD) - Rs {total}
+                Place Order (COD) - ₹{total}
               </Button>
             )}
             <Button
               onClick={handleWhatsAppOrder}
+              disabled={isBelowMinOrder}
               variant="outline"
-              className="w-full border-[#25D366] text-[#25D366] hover:bg-[#25D366]/10 py-4 text-sm font-semibold rounded-xl transition-transform active:scale-[0.98]"
+              className="w-full border-[#25D366] text-[#25D366] hover:bg-[#25D366]/10 py-4 text-sm font-semibold rounded-xl transition-transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
               data-testid="button-whatsapp-order"
             >
               <MessageCircle className="w-5 h-5 mr-2" />
