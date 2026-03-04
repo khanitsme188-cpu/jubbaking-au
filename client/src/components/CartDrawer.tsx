@@ -308,29 +308,29 @@ export function CartDrawer() {
                     <span className="font-medium">{deliveryFee === 0 ? <span className="text-green-600 font-bold">Free</span> : `Rs ${deliveryFee}`}</span>
                   </div>
 
-                  {subtotal >= 300 && (
-                    <div className="flex gap-2 pt-2">
-                      <Input
-                        placeholder="Coupon Code"
-                        value={couponCode}
-                        onChange={(e) => { setCouponCode(e.target.value); setCouponApplied(false); }}
-                        className="h-8 text-xs uppercase"
-                      />
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="h-8 text-xs px-3 bg-secondary text-primary hover:bg-secondary/80"
-                        onClick={() => {
-                          if (couponCode.toUpperCase() === "RAMADAN10" && subtotal >= 300) {
-                            setCouponApplied(true);
-                          } else {
-                            setCouponApplied(false);
-                            alert(subtotal < 300 ? "Minimum order of Rs 300 required for this coupon." : "Invalid coupon code.");
-                          }
-                        }}
-                      >Apply</Button>
-                    </div>
-                  )}
+                  <div className="flex gap-2 pt-2">
+                    <Input
+                      placeholder="Coupon Code"
+                      value={couponCode}
+                      onChange={(e) => { setCouponCode(e.target.value); setCouponApplied(false); }}
+                      className="h-8 text-xs uppercase"
+                      data-testid="input-coupon"
+                    />
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="h-8 text-xs px-3 bg-secondary text-primary hover:bg-secondary/80"
+                      data-testid="button-apply-coupon"
+                      onClick={() => {
+                        if (couponCode.toUpperCase() === "RAMADAN10" && subtotal >= 300) {
+                          setCouponApplied(true);
+                        } else {
+                          setCouponApplied(false);
+                          alert(subtotal < 300 ? "Minimum order of Rs 300 required for this coupon." : "Invalid coupon code.");
+                        }
+                      }}
+                    >Apply</Button>
+                  </div>
 
                   {discount > 0 && (
                     <div className="flex justify-between items-center text-sm text-green-600">
