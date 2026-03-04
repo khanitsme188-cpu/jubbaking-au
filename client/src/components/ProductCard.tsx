@@ -13,6 +13,11 @@ export function ProductCard({ productId }: { productId: string }) {
 
   if (!product) return null;
 
+  const mrp = product.mrpPrice || product.price;
+  const selling = product.sellingPrice || product.price;
+  const discount = mrp > selling ? mrp - selling : 0;
+  const discountPercent = mrp > 0 && discount > 0 ? Math.round((discount / mrp) * 100) : 0;
+
   const images = product.images?.length ? product.images : ["https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400"];
   const hasMultipleImages = images.length > 1;
 
@@ -35,6 +40,12 @@ export function ProductCard({ productId }: { productId: string }) {
           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
           data-testid={`img-product-${productId}`}
         />
+
+        {discountPercent > 0 && (
+          <span className="absolute top-2 left-2 bg-red-500 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-md shadow-sm z-[2]" data-testid={`badge-discount-${productId}`}>
+            {discountPercent}% OFF
+          </span>
+        )}
 
         {hasMultipleImages && (
           <>
@@ -63,13 +74,27 @@ export function ProductCard({ productId }: { productId: string }) {
           </>
         )}
       </div>
-      <div className="p-4 flex flex-col gap-3">
+      <div className="p-4 flex flex-col gap-2">
         <div>
-          <h3 className="font-semibold text-lg line-clamp-1" data-testid={`text-product-name-${productId}`}>{product.name}</h3>
-          <p className="text-secondary font-bold text-lg" data-testid={`text-product-price-${productId}`}>Rs {product.price}</p>
+          <h3 className="font-semibold text-base sm:text-lg line-clamp-1" data-testid={`text-product-name-${productId}`}>{product.name}</h3>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="text-primary font-bold text-lg sm:text-xl" data-testid={`text-product-price-${productId}`}>
+              ₹{selling}
+            </span>
+            {discount > 0 && (
+              <span className="text-muted-foreground text-sm line-through" data-testid={`text-product-mrp-${productId}`}>
+                ₹{mrp}
+              </span>
+            )}
+          </div>
+          {discount > 0 && (
+            <p className="text-green-600 text-xs sm:text-sm font-semibold mt-0.5" data-testid={`text-product-savings-${productId}`}>
+              Save ₹{discount}
+            </p>
+          )}
         </div>
 
-        <div className="mt-auto pt-2">
+        <div className="mt-auto pt-1">
           {quantity === 0 ? (
             <Button
               onClick={() => updateCartQuantity(product.id, 1)}

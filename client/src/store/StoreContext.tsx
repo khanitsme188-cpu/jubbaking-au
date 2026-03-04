@@ -9,6 +9,8 @@ export type Product = {
   id: string;
   name: string;
   price: number;
+  mrpPrice: number;
+  sellingPrice: number;
   categoryId: string;
   images: string[];
 };
@@ -81,10 +83,10 @@ const defaultCategories: Category[] = [
 ];
 
 const defaultProducts: Product[] = [
-  { id: '1', name: 'Premium Oudh Attar', price: 250, categoryId: '1', images: ['https://images.unsplash.com/photo-1616401784845-180882ba9ba8?auto=format&fit=crop&q=80&w=400&h=400'] },
-  { id: '2', name: 'White Kufi Cap', price: 100, categoryId: '2', images: ['https://images.unsplash.com/photo-1584026367329-873b223010c2?auto=format&fit=crop&q=80&w=400&h=400'] },
-  { id: '3', name: 'Ajwa Dates 500g', price: 600, categoryId: '4', images: ['https://images.unsplash.com/photo-1581331474665-a0b6e92e591d?auto=format&fit=crop&q=80&w=400&h=400'] },
-  { id: '4', name: 'Seerat-un-Nabi Book', price: 350, categoryId: '3', images: ['https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400'] },
+  { id: '1', name: 'Premium Oudh Attar', price: 250, mrpPrice: 350, sellingPrice: 250, categoryId: '1', images: ['https://images.unsplash.com/photo-1616401784845-180882ba9ba8?auto=format&fit=crop&q=80&w=400&h=400'] },
+  { id: '2', name: 'White Kufi Cap', price: 100, mrpPrice: 150, sellingPrice: 100, categoryId: '2', images: ['https://images.unsplash.com/photo-1584026367329-873b223010c2?auto=format&fit=crop&q=80&w=400&h=400'] },
+  { id: '3', name: 'Ajwa Dates 500g', price: 600, mrpPrice: 800, sellingPrice: 600, categoryId: '4', images: ['https://images.unsplash.com/photo-1581331474665-a0b6e92e591d?auto=format&fit=crop&q=80&w=400&h=400'] },
+  { id: '4', name: 'Seerat-un-Nabi Book', price: 350, mrpPrice: 450, sellingPrice: 350, categoryId: '3', images: ['https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400'] },
 ];
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);

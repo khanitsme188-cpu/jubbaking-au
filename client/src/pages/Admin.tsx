@@ -41,7 +41,8 @@ export default function Admin() {
   const [categorySearch, setCategorySearch] = useState("");
 
   const [newProductName, setNewProductName] = useState("");
-  const [newProductPrice, setNewProductPrice] = useState("");
+  const [newProductMrp, setNewProductMrp] = useState("");
+  const [newProductSellingPrice, setNewProductSellingPrice] = useState("");
   const [newProductCategoryId, setNewProductCategoryId] = useState("");
   const [productImagePreviews, setProductImagePreviews] = useState<{ file: File; preview: string }[]>([]);
   const [productSearch, setProductSearch] = useState("");
@@ -84,7 +85,7 @@ export default function Admin() {
   };
 
   const handleAddProduct = async () => {
-    if (!newProductName || !newProductPrice || !newProductCategoryId) {
+    if (!newProductName || !newProductSellingPrice || !newProductCategoryId) {
       toast({ title: "Please fill all required fields", variant: "destructive" });
       return;
     }
@@ -101,15 +102,21 @@ export default function Admin() {
       imageUrls = ["https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400"];
     }
 
+    const mrp = Number(newProductMrp) || Number(newProductSellingPrice);
+    const selling = Number(newProductSellingPrice);
+
     addProduct({
       name: newProductName,
-      price: Number(newProductPrice),
+      price: selling,
+      mrpPrice: mrp,
+      sellingPrice: selling,
       categoryId: newProductCategoryId,
       images: imageUrls
     });
 
     setNewProductName("");
-    setNewProductPrice("");
+    setNewProductMrp("");
+    setNewProductSellingPrice("");
     setNewProductCategoryId("");
     setProductImagePreviews([]);
     if (productFileRef.current) productFileRef.current.value = "";
@@ -214,8 +221,12 @@ export default function Admin() {
                     <Input value={newProductName} onChange={(e) => setNewProductName(e.target.value)} placeholder="e.g. Premium Oudh" data-testid="input-product-name" />
                   </div>
                   <div className="space-y-2">
-                    <Label>Price (Rs) *</Label>
-                    <Input type="number" value={newProductPrice} onChange={(e) => setNewProductPrice(e.target.value)} placeholder="e.g. 250" data-testid="input-product-price" />
+                    <Label>MRP (₹)</Label>
+                    <Input type="number" value={newProductMrp} onChange={(e) => setNewProductMrp(e.target.value)} placeholder="e.g. 350" data-testid="input-product-mrp" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Selling Price (₹) *</Label>
+                    <Input type="number" value={newProductSellingPrice} onChange={(e) => setNewProductSellingPrice(e.target.value)} placeholder="e.g. 250" data-testid="input-product-selling-price" />
                   </div>
                   <div className="space-y-2">
                     <Label>Category *</Label>
@@ -313,7 +324,11 @@ export default function Admin() {
                       <div className="flex-1 min-w-0">
                         <h4 className="font-medium truncate">{product.name}</h4>
                         <p className="text-sm text-muted-foreground">
-                          Rs {product.price} • {categories.find(c => c.id === product.categoryId)?.name || 'Unknown'} • {product.images?.length || 0} image(s)
+                          {(product.mrpPrice && product.mrpPrice > (product.sellingPrice || product.price)) ? (
+                            <><span className="line-through">₹{product.mrpPrice}</span> → </>
+                          ) : null}
+                          <span className="font-semibold text-primary">₹{product.sellingPrice || product.price}</span>
+                          {' '}• {categories.find(c => c.id === product.categoryId)?.name || 'Unknown'} • {product.images?.length || 0} image(s)
                         </p>
                       </div>
                       <Button variant="ghost" size="icon" onClick={() => deleteProduct(product.id)} className="text-destructive hover:bg-destructive/10 flex-shrink-0" data-testid={`button-delete-product-${product.id}`}>
