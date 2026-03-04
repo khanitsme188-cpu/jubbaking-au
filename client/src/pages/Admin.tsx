@@ -31,7 +31,8 @@ export default function Admin() {
     deleteBanner,
     toggleBanner,
     logo,
-    updateLogo
+    updateLogo,
+    updateOrderStatus
   } = useStore();
 
   const { uploadImage, uploadMultipleImages, isUploading, progress } = useImageUpload();
@@ -477,6 +478,37 @@ export default function Admin() {
                             </span>
                           </div>
                         </div>
+
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] font-bold text-muted-foreground">Payment:</span>
+                            <span className="text-[10px] font-medium">{order.paymentMethod || "N/A"}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
+                              (order.paymentStatus === "Confirmed" || order.paymentStatus === "Cash on Delivery")
+                                ? 'bg-green-100 text-green-700'
+                                : 'bg-amber-100 text-amber-700'
+                            }`}>
+                              {order.paymentStatus || "Pending"}
+                            </span>
+                            {order.paymentStatus === "Pending Payment" && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-6 text-[10px] px-2 border-green-500 text-green-600 hover:bg-green-50"
+                                onClick={() => {
+                                  updateOrderStatus(order.orderID, "Confirmed");
+                                  toast({ title: `Payment confirmed for ${order.orderID}` });
+                                }}
+                                data-testid={`button-confirm-payment-${order.orderID}`}
+                              >
+                                Confirm Payment
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+
                         <div className="grid grid-cols-2 gap-2 text-xs">
                           <div>
                             <p className="font-bold">Customer:</p>
@@ -569,6 +601,17 @@ export default function Admin() {
                 <CardDescription>Configure your UPI ID and QR code for customer payments</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="storeName">Store Name</Label>
+                  <Input
+                    id="storeName"
+                    value={paymentSettings.storeName || ""}
+                    onChange={(e) => updatePaymentSettings({ ...paymentSettings, storeName: e.target.value })}
+                    placeholder="Madina Islamic Store"
+                    data-testid="input-store-name"
+                  />
+                  <p className="text-[10px] text-muted-foreground">Used in UPI deep link as payee name</p>
+                </div>
                 <div className="space-y-2">
                   <Label htmlFor="upiId">UPI ID</Label>
                   <Input

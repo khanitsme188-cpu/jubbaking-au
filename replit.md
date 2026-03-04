@@ -15,7 +15,8 @@ E-commerce web app for "Madina Islamic Store" — an Islamic products store with
 - Shopping cart with delivery fee logic (Town: free ≥Rs200 else Rs30; Village: free ≥Rs500 else Rs50)
 - Coupon: RAMADAN10 = 10% off when subtotal ≥Rs300
 - WhatsApp ordering (phone: 919897164885)
-- UPI + Cash on Delivery payment options
+- UPI deep link payments (opens PhonePe/GPay/Paytm directly on mobile) + Cash on Delivery
+- Payment status tracking (Pending Payment / Confirmed) with admin confirmation
 - Admin panel (password: adminirshad5285) with 5 tabs: Products, Categories, Banners, Orders, Settings
 - **Image uploads via Replit App Storage** for products, hero banners, and store logo
 - Hero banner carousel with auto-sliding animation
@@ -24,7 +25,7 @@ E-commerce web app for "Madina Islamic Store" — an Islamic products store with
 
 ## File Structure
 
-- `client/src/store/StoreContext.tsx` — Central state (products, cart, banners, orders, logo, payment settings) with localStorage persistence
+- `client/src/store/StoreContext.tsx` — Central state (products, cart, banners, orders, logo, payment settings incl. storeName) with localStorage persistence
 - `client/src/pages/Home.tsx` — Homepage with hero carousel, category bar, product grid
 - `client/src/pages/Admin.tsx` — Admin dashboard with file upload support
 - `client/src/components/Header.tsx` — Header with dynamic logo
