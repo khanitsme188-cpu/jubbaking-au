@@ -106,7 +106,7 @@ export function ProductCard({ productId }: { productId: string }) {
           )}
         </div>
       </Link>
-      <div className="p-4 flex flex-col gap-2">
+      <div className="p-3 sm:p-4 flex flex-col gap-2.5">
         <div>
           <Link href={`/product/${productId}`}>
             <h3 className="font-semibold text-base sm:text-lg line-clamp-1 hover:text-primary cursor-pointer" data-testid={`text-product-name-${productId}`}>{product.name}</h3>

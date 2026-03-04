@@ -385,8 +385,8 @@ export default function Home() {
         onClearAll={clearAllFilters}
       />
 
-      <main id="products-section" className="flex-1 container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-4">
+      <main id="products-section" className="flex-1 container mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <div className="flex items-center justify-between mb-5">
           <p className="text-sm text-muted-foreground" data-testid="text-product-count">
             {filteredProducts.length} product{filteredProducts.length !== 1 ? "s" : ""}
           </p>
@@ -540,7 +540,7 @@ export default function Home() {
         href="https://api.whatsapp.com/send?phone=919897164885"
         target="_blank"
         rel="noreferrer"
-        className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 transition-transform flex items-center justify-center animate-bounce-gentle"
+        className="fixed bottom-8 right-5 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 transition-transform flex items-center justify-center animate-bounce-gentle"
         data-testid="link-whatsapp-float"
         style={{
           animation: "whatsappFloat 3s ease-in-out infinite, whatsappPulse 2s ease-in-out infinite",
