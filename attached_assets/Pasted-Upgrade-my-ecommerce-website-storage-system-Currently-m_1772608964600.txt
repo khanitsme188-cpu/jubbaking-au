@@ -1,0 +1,118 @@
+Upgrade my ecommerce website storage system.
+
+Currently many features use localStorage which causes data to only appear on the device where it was added.
+
+Replace all localStorage usage with a centralized database so the app works across all devices, phones, and browsers.
+
+Implement the following:
+
+1. Database Setup
+Use a persistent database (Replit Database or a simple backend database).
+
+Create collections/tables for:
+
+products
+heroBanners
+orders
+reviews
+wishlist
+storeSettings
+
+Each product should store:
+id
+name
+description
+category
+mrpPrice
+sellingPrice
+stock
+images[]
+createdAt
+updatedAt
+
+2. Product Management
+When admin adds or edits a product from the admin dashboard:
+save the data to the database instead of localStorage.
+
+When the website loads:
+fetch products from the database and display them.
+
+Ensure products appear on all devices immediately after being added.
+
+3. Hero Banner Management
+Allow admin to upload and manage hero banner images.
+
+Store banner images and metadata in the database.
+
+The hero slider should fetch banners from the database instead of localStorage.
+
+4. Logo Management
+Allow admin to upload a logo image.
+
+Save logo in database or storage.
+
+Website header should fetch and display the stored logo.
+
+5. Image Upload System
+Use Replit Object Storage bucket (madina-store-images).
+
+When admin uploads images:
+upload them to the storage bucket and save the image URL in the database.
+
+Apply this to:
+product images
+hero banners
+logo
+QR code for UPI
+
+6. Orders System
+When customer places an order:
+save order details in the database.
+
+Order fields:
+id
+customerName
+phone
+address
+items
+totalPrice
+paymentMethod
+orderStatus
+createdAt
+
+Show all orders in admin dashboard.
+
+7. Real-Time Updates
+Ensure that when admin adds or updates products or banners, the changes are visible across all devices after refresh.
+
+8. Remove localStorage Dependence
+Replace all localStorage data usage for:
+
+products
+hero banners
+logo
+orders
+wishlist
+reviews
+
+These must now come from the database.
+
+localStorage may only be used for temporary UI things like:
+cart
+recently viewed
+
+9. Maintain Existing Features
+Do not break these existing systems:
+
+cart
+hero banner slider
+coupon system
+delivery scheme
+WhatsApp ordering
+payment options
+admin login
+
+10. Multi-device compatibility
+Ensure the app works consistently across phones, tablets, and desktops.
+
+Admin updates must be reflected globally.

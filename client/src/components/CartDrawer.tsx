@@ -118,7 +118,7 @@ export function CartDrawer() {
     setCartOpen(false);
   };
 
-  const handleUpiPayNow = () => {
+  const handleUpiPayNow = async () => {
     if (isBelowMinOrder) {
       alert(`Minimum order value is ₹${minOrderValue} for ${areaType === "town" ? "Town" : "Village"} delivery.`);
       return;
@@ -128,7 +128,13 @@ export function CartDrawer() {
       return;
     }
 
-    const orderID = saveOrder(buildOrderData());
+    let orderID: string;
+    try {
+      orderID = await saveOrder(buildOrderData());
+    } catch {
+      alert("Failed to place order. Please try again.");
+      return;
+    }
     const upiLink = generateUpiDeepLink(paymentSettings.upiId, paymentSettings.storeName || "Madina Islamic Store", total, orderID);
 
     if (isMobileDevice()) {
@@ -147,7 +153,7 @@ export function CartDrawer() {
     resetForm();
   };
 
-  const handleWhatsAppOrder = () => {
+  const handleWhatsAppOrder = async () => {
     if (isBelowMinOrder) {
       alert(`Minimum order value is ₹${minOrderValue} for ${areaType === "town" ? "Town" : "Village"} delivery.`);
       return;
@@ -157,7 +163,13 @@ export function CartDrawer() {
       return;
     }
 
-    const orderID = saveOrder(buildOrderData());
+    let orderID: string;
+    try {
+      orderID = await saveOrder(buildOrderData());
+    } catch {
+      alert("Failed to place order. Please try again.");
+      return;
+    }
     const message = buildWhatsAppMessage(orderID);
     const encodedMessage = encodeURIComponent(message);
     window.open(`https://api.whatsapp.com/send?phone=919897164885&text=${encodedMessage}`, '_blank');

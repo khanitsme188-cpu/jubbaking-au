@@ -77,7 +77,9 @@ export async function registerRoutes(
   app.post("/api/upload/product-images", createUploadHandler("products"));
   app.post("/api/upload/hero-banner", createUploadHandler("hero-banners"));
   app.post("/api/upload/logo", createUploadHandler("logos"));
+  app.post("/api/upload/qr-code", createUploadHandler("qr-codes"));
 
+  // --- Products ---
   app.get("/api/products", async (_req, res) => {
     try {
       const allProducts = await storage.getProducts();
@@ -155,6 +157,7 @@ export async function registerRoutes(
     }
   });
 
+  // --- Categories ---
   app.get("/api/categories", async (_req, res) => {
     try {
       const allCategories = await storage.getCategories();
@@ -195,6 +198,7 @@ export async function registerRoutes(
     }
   });
 
+  // --- Reviews ---
   app.get("/api/reviews/:productId", async (req, res) => {
     try {
       const productReviews = await storage.getReviewsByProduct(req.params.productId);
@@ -244,6 +248,188 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching ratings:", error);
       res.status(500).json({ error: "Failed to fetch ratings" });
+    }
+  });
+
+  // --- Hero Banners ---
+  app.get("/api/banners", async (_req, res) => {
+    try {
+      const allBanners = await storage.getBanners();
+      res.json(allBanners);
+    } catch (error) {
+      console.error("Error fetching banners:", error);
+      res.status(500).json({ error: "Failed to fetch banners" });
+    }
+  });
+
+  app.post("/api/banners", adminAuth, async (req, res) => {
+    try {
+      const { image } = req.body;
+      if (!image) {
+        return res.status(400).json({ error: "Missing required field: image" });
+      }
+      const banner = await storage.createBanner({ image, enabled: true });
+      broadcastUpdate("BANNER_ADDED", banner);
+      res.status(201).json(banner);
+    } catch (error) {
+      console.error("Error creating banner:", error);
+      res.status(500).json({ error: "Failed to create banner" });
+    }
+  });
+
+  app.put("/api/banners/:id", adminAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const updated = await storage.updateBanner(id, updates);
+      if (!updated) {
+        return res.status(404).json({ error: "Banner not found" });
+      }
+      broadcastUpdate("BANNER_UPDATED", updated);
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating banner:", error);
+      res.status(500).json({ error: "Failed to update banner" });
+    }
+  });
+
+  app.delete("/api/banners/:id", adminAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteBanner(id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Banner not found" });
+      }
+      broadcastUpdate("BANNER_DELETED", { id });
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting banner:", error);
+      res.status(500).json({ error: "Failed to delete banner" });
+    }
+  });
+
+  // --- Orders ---
+  app.get("/api/orders", adminAuth, async (_req, res) => {
+    try {
+      const allOrders = await storage.getOrders();
+      res.json(allOrders);
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+      res.status(500).json({ error: "Failed to fetch orders" });
+    }
+  });
+
+  app.post("/api/orders", async (req, res) => {
+    try {
+      const { customerName, phone, address, nearbyMasjid, areaType, items, subtotal, delivery, discount, total, paymentMethod, paymentStatus } = req.body;
+      if (!customerName || !phone || !address || !items || !total || !paymentMethod) {
+        return res.status(400).json({ error: "Missing required order fields" });
+      }
+
+      const orderNum = await storage.getNextOrderNumber();
+      const now = new Date();
+      const dateStr = now.toISOString().split('T')[0].replace(/-/g, '');
+      const orderID = `MIS-${dateStr}-${orderNum.toString().padStart(4, '0')}`;
+
+      const order = await storage.createOrder({
+        orderID,
+        customerName,
+        phone,
+        address,
+        nearbyMasjid: nearbyMasjid || "",
+        areaType: areaType || "",
+        items,
+        subtotal,
+        delivery: delivery || 0,
+        discount: discount || 0,
+        total,
+        paymentMethod,
+        paymentStatus: paymentStatus || "Pending Payment",
+      });
+      res.status(201).json(order);
+    } catch (error) {
+      console.error("Error creating order:", error);
+      res.status(500).json({ error: "Failed to create order" });
+    }
+  });
+
+  app.put("/api/orders/:orderID/status", adminAuth, async (req, res) => {
+    try {
+      const { orderID } = req.params;
+      const { status } = req.body;
+      if (!status) {
+        return res.status(400).json({ error: "Missing required field: status" });
+      }
+      const updated = await storage.updateOrderStatus(orderID, status);
+      if (!updated) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating order status:", error);
+      res.status(500).json({ error: "Failed to update order status" });
+    }
+  });
+
+  // --- Wishlist ---
+  app.get("/api/wishlist/:deviceId", async (req, res) => {
+    try {
+      const items = await storage.getWishlist(req.params.deviceId);
+      res.json(items.map(i => i.productId));
+    } catch (error) {
+      console.error("Error fetching wishlist:", error);
+      res.status(500).json({ error: "Failed to fetch wishlist" });
+    }
+  });
+
+  app.post("/api/wishlist", async (req, res) => {
+    try {
+      const { deviceId, productId } = req.body;
+      if (!deviceId || !productId) {
+        return res.status(400).json({ error: "Missing required fields: deviceId, productId" });
+      }
+      await storage.addToWishlist({ deviceId, productId });
+      res.status(201).json({ success: true });
+    } catch (error) {
+      console.error("Error adding to wishlist:", error);
+      res.status(500).json({ error: "Failed to add to wishlist" });
+    }
+  });
+
+  app.delete("/api/wishlist/:deviceId/:productId", async (req, res) => {
+    try {
+      const { deviceId, productId } = req.params;
+      await storage.removeFromWishlist(deviceId, productId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error removing from wishlist:", error);
+      res.status(500).json({ error: "Failed to remove from wishlist" });
+    }
+  });
+
+  // --- Store Settings ---
+  app.get("/api/store-settings", async (_req, res) => {
+    try {
+      const settings = await storage.getAllStoreSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching store settings:", error);
+      res.status(500).json({ error: "Failed to fetch store settings" });
+    }
+  });
+
+  app.put("/api/store-settings", adminAuth, async (req, res) => {
+    try {
+      const updates = req.body;
+      for (const [key, value] of Object.entries(updates)) {
+        await storage.setStoreSetting(key, String(value));
+      }
+      const settings = await storage.getAllStoreSettings();
+      broadcastUpdate("SETTINGS_UPDATED", settings);
+      res.json(settings);
+    } catch (error) {
+      console.error("Error updating store settings:", error);
+      res.status(500).json({ error: "Failed to update store settings" });
     }
   });
 
