@@ -88,6 +88,19 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/products/:id", async (req, res) => {
+    try {
+      const product = await storage.getProduct(req.params.id);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      res.json(product);
+    } catch (error) {
+      console.error("Error fetching product:", error);
+      res.status(500).json({ error: "Failed to fetch product" });
+    }
+  });
+
   app.post("/api/products", adminAuth, async (req, res) => {
     try {
       const { name, description, categoryId, mrpPrice, sellingPrice, images, stock } = req.body;
@@ -179,6 +192,58 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error deleting category:", error);
       res.status(500).json({ error: "Failed to delete category" });
+    }
+  });
+
+  app.get("/api/reviews/:productId", async (req, res) => {
+    try {
+      const productReviews = await storage.getReviewsByProduct(req.params.productId);
+      res.json(productReviews);
+    } catch (error) {
+      console.error("Error fetching reviews:", error);
+      res.status(500).json({ error: "Failed to fetch reviews" });
+    }
+  });
+
+  app.post("/api/reviews", async (req, res) => {
+    try {
+      const { productId, rating, comment, customerName } = req.body;
+      if (!productId || !rating || rating < 1 || rating > 5) {
+        return res.status(400).json({ error: "productId and rating (1-5) are required" });
+      }
+      const review = await storage.createReview({
+        productId,
+        rating,
+        comment: comment || "",
+        customerName: customerName || "Anonymous",
+      });
+      res.status(201).json(review);
+    } catch (error) {
+      console.error("Error creating review:", error);
+      res.status(500).json({ error: "Failed to create review" });
+    }
+  });
+
+  app.delete("/api/reviews/:id", adminAuth, async (req, res) => {
+    try {
+      const deleted = await storage.deleteReview(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Review not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting review:", error);
+      res.status(500).json({ error: "Failed to delete review" });
+    }
+  });
+
+  app.get("/api/ratings", async (_req, res) => {
+    try {
+      const ratings = await storage.getAllProductRatings();
+      res.json(ratings);
+    } catch (error) {
+      console.error("Error fetching ratings:", error);
+      res.status(500).json({ error: "Failed to fetch ratings" });
     }
   });
 

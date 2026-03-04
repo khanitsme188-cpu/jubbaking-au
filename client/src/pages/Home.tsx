@@ -4,7 +4,7 @@ import { Header } from "@/components/Header";
 import { CategoryBar } from "@/components/CategoryBar";
 import { ProductCard } from "@/components/ProductCard";
 import { CartDrawer } from "@/components/CartDrawer";
-import { Facebook, Instagram, MessageCircle, ChevronLeft, ChevronRight } from "lucide-react";
+import { Facebook, Instagram, MessageCircle, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 
 function HeroBannerCarousel() {
   const { banners } = useStore();
@@ -176,6 +176,30 @@ function HeroBannerCarousel() {
   );
 }
 
+function RecentlyViewedSection() {
+  const { recentlyViewed, products } = useStore();
+
+  const recentProducts = recentlyViewed
+    .map(id => products.find(p => p.id === id))
+    .filter(Boolean);
+
+  if (recentProducts.length === 0) return null;
+
+  return (
+    <section className="container mx-auto px-4 py-8 border-t border-border/50">
+      <div className="flex items-center gap-2 mb-4">
+        <Clock className="w-5 h-5 text-primary" />
+        <h2 className="text-xl font-serif font-bold text-foreground" data-testid="heading-recently-viewed-home">Recently Viewed</h2>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+        {recentProducts.map((p: any) => (
+          <ProductCard key={p.id} productId={p.id} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const { products } = useStore();
@@ -203,6 +227,8 @@ export default function Home() {
           </div>
         )}
       </main>
+
+      <RecentlyViewedSection />
 
       <footer className="bg-primary text-primary-foreground py-10 mt-auto border-t-[6px] border-secondary">
         <div className="container mx-auto px-4 flex flex-col items-center gap-6">
