@@ -51,7 +51,6 @@ export function Header() {
   };
 
   const scrollToSection = (sectionId: string) => {
-    setMobileMenuOpen(false);
     if (location !== "/") {
       navigate("/");
       setTimeout(() => {
