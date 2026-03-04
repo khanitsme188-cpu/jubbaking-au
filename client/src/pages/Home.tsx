@@ -4,7 +4,7 @@ import { Header } from "@/components/Header";
 import { CategoryBar } from "@/components/CategoryBar";
 import { ProductCard } from "@/components/ProductCard";
 import { CartDrawer } from "@/components/CartDrawer";
-import { Facebook, Instagram, ChevronLeft, ChevronRight, Clock, SlidersHorizontal, X, ChevronDown } from "lucide-react";
+import { Facebook, Instagram, ChevronLeft, ChevronRight, Clock, SlidersHorizontal, X, ChevronDown, MapPin, PhoneCall, BookOpen, Shirt, Star, Sparkles, Flower2, Heart, Gift, TreePalm, BookMarked, Gem } from "lucide-react";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -414,6 +414,83 @@ export default function Home() {
         )}
       </main>
 
+
+      <section id="about-section" className="bg-gradient-to-b from-white to-green-50/50 py-12 border-t-[6px] border-secondary">
+        <div className="container mx-auto px-4 max-w-5xl">
+
+          <div className="text-center mb-10">
+            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-primary mb-4" data-testid="heading-about">About Madina Islamic Store</h2>
+            <p className="text-muted-foreground leading-relaxed max-w-2xl mx-auto text-sm sm:text-base">
+              Madina Islamic Store is a trusted Islamic shop in Nirmal providing authentic Islamic products for daily worship and Islamic lifestyle. Our aim is to make quality Islamic essentials easily available for the Muslim community.
+            </p>
+          </div>
+
+          <div className="mb-10">
+            <h3 className="text-xl sm:text-2xl font-serif font-bold text-primary text-center mb-6" data-testid="heading-what-we-provide">What We Provide</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              {[
+                { name: "Jubba / Thobes", icon: Shirt },
+                { name: "Holy Qur'an", icon: BookOpen },
+                { name: "Islamic Books", icon: BookMarked },
+                { name: "Prayer Caps (Topi)", icon: Star },
+                { name: "Prayer Mats", icon: Gem },
+                { name: "Tasbeeh", icon: Heart },
+                { name: "Attars & Islamic Perfumes", icon: Flower2 },
+                { name: "Miswak", icon: Sparkles },
+                { name: "Dates & Honey", icon: TreePalm },
+                { name: "Qur'an Rehal (Stand)", icon: BookOpen },
+                { name: "Islamic Gift Items & Accessories", icon: Gift },
+              ].map((item) => (
+                <div
+                  key={item.name}
+                  className="flex items-center gap-3 bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-primary/10 hover:border-primary/30 hover:shadow-md transition-all"
+                  data-testid={`item-provide-${item.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                >
+                  <div className="bg-primary/10 p-2 rounded-lg shrink-0">
+                    <item.icon className="w-5 h-5 text-primary" />
+                  </div>
+                  <span className="text-xs sm:text-sm font-medium text-foreground leading-tight">{item.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mb-10">
+            <h3 className="text-xl sm:text-2xl font-serif font-bold text-primary text-center mb-6" data-testid="heading-locations">Our Store Locations</h3>
+            <div className="grid sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
+              <div className="bg-white rounded-xl p-5 shadow-sm border border-primary/10 text-center" data-testid="location-shop-1">
+                <div className="bg-primary/10 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <MapPin className="w-6 h-6 text-primary" />
+                </div>
+                <h4 className="font-bold text-primary text-sm mb-1">Shop 1</h4>
+                <p className="font-semibold text-foreground text-sm">Madina Islamic Store</p>
+                <p className="text-muted-foreground text-xs mt-1 leading-relaxed">Beside Kishan Hospital<br />Gulzar Market Road, Nirmal</p>
+              </div>
+              <div className="bg-white rounded-xl p-5 shadow-sm border border-primary/10 text-center" data-testid="location-shop-2">
+                <div className="bg-primary/10 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <MapPin className="w-6 h-6 text-primary" />
+                </div>
+                <h4 className="font-bold text-primary text-sm mb-1">Shop 2</h4>
+                <p className="font-semibold text-foreground text-sm">Madina Islamic Store</p>
+                <p className="text-muted-foreground text-xs mt-1 leading-relaxed">Opposite Jama Masjid Road<br />Nirmal</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-center">
+            <h3 className="text-xl sm:text-2xl font-serif font-bold text-primary mb-4" data-testid="heading-contact-us">Contact Us</h3>
+            <a
+              href="tel:+919897164885"
+              className="inline-flex items-center gap-3 bg-primary text-primary-foreground px-6 py-3 rounded-full shadow-md hover:shadow-lg hover:scale-105 transition-all"
+              data-testid="link-contact-phone"
+            >
+              <PhoneCall className="w-5 h-5" />
+              <span className="font-semibold text-sm sm:text-base">9897164885</span>
+            </a>
+          </div>
+
+        </div>
+      </section>
 
       <footer id="footer-section" className="bg-primary text-primary-foreground py-10 mt-auto border-t-[6px] border-secondary">
         <div className="container mx-auto px-4 flex flex-col items-center gap-6">
