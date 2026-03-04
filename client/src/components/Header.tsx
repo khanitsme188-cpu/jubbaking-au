@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useStore } from "@/store/StoreContext";
 import { Link, useLocation } from "wouter";
-import { ShoppingCart, ShieldCheck, Heart, Search, X, Home, ShoppingBag, LayoutGrid, Phone } from "lucide-react";
+import { ShoppingCart, ShieldCheck, Heart, Search, X, Home, ShoppingBag, LayoutGrid, Phone, Info } from "lucide-react";
 import { Button } from "./ui/button";
 
 export function Header() {
@@ -67,6 +67,7 @@ export function Header() {
     { label: "Home", icon: Home, action: () => { navigate("/"); } },
     { label: "Products", icon: ShoppingBag, action: () => scrollToSection("products-section") },
     { label: "Categories", icon: LayoutGrid, action: () => scrollToSection("categories-section") },
+    { label: "About", icon: Info, action: () => scrollToSection("about-section") },
     { label: "Contact", icon: Phone, action: () => scrollToSection("footer-section") },
   ];
 
