@@ -143,14 +143,14 @@ export default function ProductDetail({ productId }: { productId: string }) {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
-      <main className="flex-1 container mx-auto px-4 py-6 max-w-5xl">
+      <main className="flex-1 container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-5xl">
         <Link href="/">
-          <Button variant="ghost" size="sm" className="mb-4 text-muted-foreground hover:text-primary" data-testid="button-back">
+          <Button variant="ghost" size="sm" className="mb-5 text-muted-foreground hover:text-primary" data-testid="button-back">
             <ArrowLeft className="w-4 h-4 mr-1" /> Back to Store
           </Button>
         </Link>
 
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="grid md:grid-cols-2 gap-6 sm:gap-10">
           <div className="space-y-4">
             <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-muted group">
               <img
@@ -218,21 +218,21 @@ export default function ProductDetail({ productId }: { productId: string }) {
             )}
           </div>
 
-          <div className="space-y-5">
+          <div className="space-y-4 sm:space-y-5">
             {categoryName && (
               <span className="text-xs font-medium text-primary/70 uppercase tracking-wider" data-testid="text-category-name">{categoryName}</span>
             )}
-            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-foreground" data-testid="text-product-detail-name">{product.name}</h1>
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-foreground leading-snug" data-testid="text-product-detail-name">{product.name}</h1>
 
             {ratingInfo && ratingInfo.count > 0 && (
-              <div className="flex items-center gap-2" data-testid="product-rating-summary">
+              <div className="flex items-center gap-2 py-1" data-testid="product-rating-summary">
                 <StarRating rating={Math.round(ratingInfo.avg)} size="sm" />
                 <span className="text-sm font-medium text-foreground">{ratingInfo.avg}</span>
                 <span className="text-sm text-muted-foreground">({ratingInfo.count} review{ratingInfo.count > 1 ? "s" : ""})</span>
               </div>
             )}
 
-            <div className="space-y-1">
+            <div className="space-y-1 bg-green-50/50 rounded-xl p-4 border border-primary/10">
               <div className="flex items-baseline gap-3">
                 <span className="text-3xl font-bold text-primary" data-testid="text-detail-selling-price">₹{selling}</span>
                 {discount > 0 && (
@@ -247,15 +247,15 @@ export default function ProductDetail({ productId }: { productId: string }) {
             </div>
 
             {product.description && (
-              <div className="pt-2">
-                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-1">Description</h3>
-                <p className="text-foreground/80 leading-relaxed" data-testid="text-product-description">{product.description}</p>
+              <div className="pt-3">
+                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">Description</h3>
+                <p className="text-foreground/80 leading-relaxed text-sm sm:text-base" data-testid="text-product-description">{product.description}</p>
               </div>
             )}
 
             {product.stock !== undefined && product.stock >= 0 && (
-              <div className="flex items-center gap-2">
-                <span className={`text-xs font-bold px-3 py-1 rounded-full ${
+              <div className="flex items-center gap-2 pt-1">
+                <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${
                   isOutOfStock ? "bg-red-100 text-red-700" : product.stock <= 5 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
                 }`} data-testid="text-stock-status">
                   {isOutOfStock ? "Out of Stock" : product.stock <= 5 ? `Only ${product.stock} left` : "In Stock"}
@@ -263,7 +263,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
               </div>
             )}
 
-            <div className="pt-4 space-y-3">
+            <div className="pt-5 space-y-4">
               {isOutOfStock ? (
                 <Button disabled className="w-full py-6 text-lg" data-testid="button-out-of-stock">
                   Out of Stock
@@ -314,35 +314,41 @@ export default function ProductDetail({ productId }: { productId: string }) {
           </div>
         </div>
 
-        <div className="mt-12 space-y-8">
-          <div className="bg-card rounded-xl border p-6">
-            <h2 className="text-xl font-serif font-bold text-foreground mb-6" data-testid="heading-reviews">Customer Reviews</h2>
+        <div className="mt-10 sm:mt-14 space-y-8 sm:space-y-10 mb-8">
+          <div className="bg-card rounded-xl border p-5 sm:p-8">
+            <h2 className="text-xl sm:text-2xl font-serif font-bold text-foreground mb-6 sm:mb-8" data-testid="heading-reviews">Customer Reviews</h2>
 
-            <div className="bg-muted/50 rounded-xl p-5 mb-6">
-              <h3 className="font-semibold mb-3">Write a Review</h3>
-              <div className="space-y-3">
+            <div className="bg-muted/50 rounded-xl p-5 sm:p-6 mb-8">
+              <h3 className="font-semibold mb-4 text-base">Write a Review</h3>
+              <div className="space-y-5">
                 <div>
-                  <label className="text-sm text-muted-foreground block mb-1">Your Rating *</label>
+                  <label className="text-sm text-muted-foreground block mb-2">Your Rating *</label>
                   <StarRating rating={reviewRating} onRate={setReviewRating} size="lg" />
                 </div>
-                <Input
-                  placeholder="Your name (optional)"
-                  value={reviewName}
-                  onChange={e => setReviewName(e.target.value)}
-                  className="max-w-xs"
-                  data-testid="input-review-name"
-                />
-                <textarea
-                  placeholder="Write your review (optional)"
-                  value={reviewComment}
-                  onChange={e => setReviewComment(e.target.value)}
-                  className="w-full min-h-[80px] rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
-                  data-testid="input-review-comment"
-                />
+                <div>
+                  <label className="text-sm text-muted-foreground block mb-2">Your Name</label>
+                  <Input
+                    placeholder="Your name (optional)"
+                    value={reviewName}
+                    onChange={e => setReviewName(e.target.value)}
+                    className="max-w-sm"
+                    data-testid="input-review-name"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm text-muted-foreground block mb-2">Your Review</label>
+                  <textarea
+                    placeholder="Write your review (optional)"
+                    value={reviewComment}
+                    onChange={e => setReviewComment(e.target.value)}
+                    className="w-full min-h-[100px] rounded-xl border border-border bg-background px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    data-testid="input-review-comment"
+                  />
+                </div>
                 <Button
                   onClick={submitReview}
                   disabled={submitting || reviewRating === 0}
-                  className="bg-primary"
+                  className="bg-primary py-5 px-6"
                   data-testid="button-submit-review"
                 >
                   <Send className="w-4 h-4 mr-2" />
@@ -352,12 +358,12 @@ export default function ProductDetail({ productId }: { productId: string }) {
             </div>
 
             {reviews.length === 0 ? (
-              <p className="text-center text-muted-foreground py-6" data-testid="text-no-reviews">No reviews yet. Be the first to review this product!</p>
+              <p className="text-center text-muted-foreground py-8" data-testid="text-no-reviews">No reviews yet. Be the first to review this product!</p>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 {reviews.map(review => (
-                  <div key={review.id} className="border-b border-border/50 pb-4 last:border-0" data-testid={`review-${review.id}`}>
-                    <div className="flex items-center justify-between mb-1">
+                  <div key={review.id} className="border-b border-border/50 pb-5 last:border-0 last:pb-0" data-testid={`review-${review.id}`}>
+                    <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-sm">{review.customerName || "Anonymous"}</span>
                         <StarRating rating={review.rating} size="sm" />
@@ -367,7 +373,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
                       </span>
                     </div>
                     {review.comment && (
-                      <p className="text-sm text-foreground/80 mt-1">{review.comment}</p>
+                      <p className="text-sm text-foreground/80 mt-1.5 leading-relaxed">{review.comment}</p>
                     )}
                   </div>
                 ))}
@@ -377,8 +383,8 @@ export default function ProductDetail({ productId }: { productId: string }) {
 
           {recentProducts.length > 0 && (
             <div>
-              <h2 className="text-xl font-serif font-bold text-foreground mb-4" data-testid="heading-recently-viewed">Recently Viewed</h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+              <h2 className="text-xl font-serif font-bold text-foreground mb-5" data-testid="heading-recently-viewed">Recently Viewed</h2>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5">
                 {recentProducts.map((p: any) => (
                   <ProductCard key={p.id} productId={p.id} />
                 ))}
@@ -392,7 +398,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
         href="https://api.whatsapp.com/send?phone=919897164885"
         target="_blank"
         rel="noreferrer"
-        className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 transition-transform flex items-center justify-center"
+        className="fixed bottom-8 right-5 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 transition-transform flex items-center justify-center"
         data-testid="link-whatsapp-float"
       >
         <MessageCircle className="w-8 h-8" />
