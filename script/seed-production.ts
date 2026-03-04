@@ -15,10 +15,14 @@ async function seedProduction() {
 
     console.log("Replacing old production data with current data...");
 
-    await pool.query("DELETE FROM wishlist_items");
-    await pool.query("DELETE FROM reviews");
-    await pool.query("DELETE FROM products");
-    await pool.query("DELETE FROM categories");
+    const tablesToClear = ['wishlist_items', 'orders', 'hero_banners', 'store_settings', 'reviews', 'products', 'categories'];
+    for (const table of tablesToClear) {
+      try {
+        await pool.query(`DELETE FROM ${table}`);
+      } catch (e: any) {
+        console.log(`Table ${table} may not exist yet, skipping: ${e.message}`);
+      }
+    }
     console.log("Old data cleared.");
 
     await pool.query(`
@@ -50,15 +54,19 @@ async function seedProduction() {
     `);
     console.log("Reviews seeded.");
 
-    await pool.query(`
-      INSERT INTO store_settings (id, key, value) VALUES
-        (gen_random_uuid(), 'upiId', '9897164885@upi'),
-        (gen_random_uuid(), 'storeName', 'Madina Islamic Store'),
-        (gen_random_uuid(), 'qrCode', ''),
-        (gen_random_uuid(), 'logo', '')
-      ON CONFLICT (key) DO NOTHING
-    `);
-    console.log("Store settings seeded.");
+    try {
+      await pool.query(`
+        INSERT INTO store_settings (id, key, value) VALUES
+          (gen_random_uuid(), 'upiId', '9897164885@upi'),
+          (gen_random_uuid(), 'storeName', 'Madina Islamic Store'),
+          (gen_random_uuid(), 'qrCode', ''),
+          (gen_random_uuid(), 'logo', '')
+        ON CONFLICT (key) DO NOTHING
+      `);
+      console.log("Store settings seeded.");
+    } catch (e: any) {
+      console.log("Store settings table may not exist yet:", e.message);
+    }
 
     console.log("Production database seeded successfully!");
   } catch (err) {
