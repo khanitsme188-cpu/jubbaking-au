@@ -1,0 +1,205 @@
+Upgrade my ecommerce website "Madina Islamic Store" to a proper database-driven system instead of using localStorage.
+
+IMPORTANT:
+Do not break existing features such as cart, hero banner slider, coupon system, delivery scheme, WhatsApp order button, admin login, and UI design.
+
+Replace all important data storage from localStorage to a centralized database.
+
+-----------------------------------
+
+1. Database Setup
+
+Create database tables/collections:
+
+products
+heroBanners
+orders
+reviews
+wishlist
+storeSettings
+
+Each product should contain:
+
+id
+name
+description
+category
+mrpPrice
+sellingPrice
+stock
+images[]
+createdAt
+updatedAt
+
+-----------------------------------
+
+2. Product Management (Admin)
+
+Admin dashboard should allow:
+
+Add product
+Edit product
+Delete product
+Upload multiple product images
+Set MRP price
+Set selling price
+Automatically calculate discount %
+Set stock quantity
+Select product category
+
+Save all products to the database.
+
+When website loads, fetch products from database.
+
+Products must appear on all devices and browsers.
+
+-----------------------------------
+
+3. Product Images Storage
+
+Use Replit Object Storage bucket:
+
+madina-store-images
+
+When admin uploads product images:
+
+Upload images to the bucket
+Store returned image URLs in the database
+
+Use those URLs to display product images.
+
+-----------------------------------
+
+4. Hero Banner Management
+
+Create an admin section:
+
+Hero Banner Manager
+
+Admin can:
+
+Upload hero banner images
+Delete banners
+Reorder banners
+
+Store banner image URLs in database.
+
+Hero slider must load banners dynamically from database.
+
+-----------------------------------
+
+5. Logo Management
+
+Allow admin to upload a store logo.
+
+Upload logo to object storage.
+
+Save logo URL in storeSettings.
+
+Website header should load the logo dynamically.
+
+-----------------------------------
+
+6. Orders System
+
+When customer places order:
+
+Save order to database.
+
+Order structure:
+
+id
+customerName
+phone
+address
+items[]
+totalPrice
+paymentMethod
+orderStatus
+createdAt
+
+Admin dashboard should show:
+
+New Orders
+Processing
+Completed
+
+Allow admin to update order status.
+
+-----------------------------------
+
+7. Product Detail Page
+
+When clicking a product card:
+
+Open product detail page.
+
+Display:
+
+Product images gallery
+Product name
+MRP price (strikethrough)
+Selling price
+Discount %
+Stock status
+Add to cart button
+Wishlist button
+Customer reviews
+
+-----------------------------------
+
+8. Price Display Format
+
+Example format:
+
+₹350 (MRP struck through)
+₹250 (selling price)
+Save ₹100
+29% OFF badge
+
+Calculate discount automatically.
+
+-----------------------------------
+
+9. Keep localStorage only for:
+
+Cart
+Recently viewed products
+
+Everything else must come from database.
+
+-----------------------------------
+
+10. Multi-device synchronization
+
+Ensure:
+
+Admin adds product → appears on all phones
+Admin edits product → changes visible everywhere
+Hero banners update globally
+
+Preview mode and published website should show the same data.
+
+-----------------------------------
+
+11. Maintain existing features
+
+Do NOT break:
+
+Cart
+Hero banner slider
+Coupon system
+Delivery scheme
+WhatsApp ordering
+Admin login
+UI design
+
+-----------------------------------
+
+12. Mobile Optimization
+
+Ensure the site works properly on:
+
+Mobile phones
+Tablets
+Desktop
