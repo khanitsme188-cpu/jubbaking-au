@@ -8,6 +8,8 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Admin from "@/pages/Admin";
 import PaymentPage from "@/pages/Payment";
+import ProductDetail from "@/pages/ProductDetail";
+import Wishlist from "@/pages/Wishlist";
 
 function Router() {
   return (
@@ -15,6 +17,8 @@ function Router() {
       <Route path="/" component={Home}/>
       <Route path="/admin" component={Admin}/>
       <Route path="/checkout/payment" component={PaymentPage}/>
+      <Route path="/product/:id">{(params) => <ProductDetail productId={params.id} />}</Route>
+      <Route path="/wishlist" component={Wishlist}/>
       <Route component={NotFound} />
     </Switch>
   );

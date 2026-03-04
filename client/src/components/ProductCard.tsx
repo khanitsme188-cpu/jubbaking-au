@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { useStore } from "@/store/StoreContext";
 import { Button } from "@/components/ui/button";
-import { Plus, Minus, ShoppingCart, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Minus, ShoppingCart, ChevronLeft, ChevronRight, Heart, Star } from "lucide-react";
+import { Link } from "wouter";
 
 export function ProductCard({ productId }: { productId: string }) {
-  const { products, cart, updateCartQuantity } = useStore();
+  const { products, cart, updateCartQuantity, wishlist, toggleWishlist, ratings } = useStore();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const product = products.find(p => p.id === productId);
   const cartItem = cart.find(c => c.productId === productId);
   const quantity = cartItem?.quantity || 0;
+  const isWishlisted = wishlist.includes(productId);
+  const ratingInfo = ratings[productId];
 
   if (!product) return null;
 
@@ -17,66 +20,104 @@ export function ProductCard({ productId }: { productId: string }) {
   const selling = product.sellingPrice || product.price;
   const discount = mrp > selling ? mrp - selling : 0;
   const discountPercent = mrp > 0 && discount > 0 ? Math.round((discount / mrp) * 100) : 0;
+  const isOutOfStock = product.stock === 0;
 
   const images = product.images?.length ? product.images : ["https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400"];
   const hasMultipleImages = images.length > 1;
 
   const nextImage = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     setCurrentImageIndex((prev) => (prev + 1) % images.length);
   };
 
   const prevImage = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const handleWishlist = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    toggleWishlist(productId);
   };
 
   return (
     <div className="bg-card rounded-xl overflow-hidden border border-border/50 shadow-sm hover:shadow-md transition-all duration-300" data-testid={`card-product-${productId}`}>
-      <div className="aspect-[3/4] w-full overflow-hidden bg-muted relative group">
-        <img
-          src={images[currentImageIndex]}
-          alt={product.name}
-          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-          data-testid={`img-product-${productId}`}
-        />
+      <Link href={`/product/${productId}`}>
+        <div className="aspect-[3/4] w-full overflow-hidden bg-muted relative group cursor-pointer">
+          <img
+            src={images[currentImageIndex]}
+            alt={product.name}
+            className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+            data-testid={`img-product-${productId}`}
+          />
 
-        {discountPercent > 0 && (
-          <span className="absolute top-2 left-2 bg-red-500 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-md shadow-sm z-[2]" data-testid={`badge-discount-${productId}`}>
-            {discountPercent}% OFF
-          </span>
-        )}
+          {discountPercent > 0 && (
+            <span className="absolute top-2 left-2 bg-red-500 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-md shadow-sm z-[2]" data-testid={`badge-discount-${productId}`}>
+              {discountPercent}% OFF
+            </span>
+          )}
 
-        {hasMultipleImages && (
-          <>
-            <button
-              onClick={prevImage}
-              className="absolute left-1 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-              data-testid={`button-prev-image-${productId}`}
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={nextImage}
-              className="absolute right-1 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-              data-testid={`button-next-image-${productId}`}
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
-              {images.map((_, idx) => (
-                <span
-                  key={idx}
-                  className={`w-1.5 h-1.5 rounded-full transition-colors ${idx === currentImageIndex ? 'bg-white' : 'bg-white/40'}`}
-                />
-              ))}
+          {isOutOfStock && (
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-[3]">
+              <span className="bg-red-600 text-white font-bold px-3 py-1 rounded-md text-xs sm:text-sm" data-testid={`badge-oos-${productId}`}>
+                Out of Stock
+              </span>
             </div>
-          </>
-        )}
-      </div>
+          )}
+
+          <button
+            onClick={handleWishlist}
+            className="absolute top-2 right-2 z-[4] bg-white/90 p-1.5 rounded-full shadow hover:scale-110 transition-transform"
+            data-testid={`button-wishlist-${productId}`}
+          >
+            <Heart className={`w-4 h-4 ${isWishlisted ? "fill-red-500 text-red-500" : "text-gray-400"}`} />
+          </button>
+
+          {hasMultipleImages && (
+            <>
+              <button
+                onClick={prevImage}
+                className="absolute left-1 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity z-[2]"
+                data-testid={`button-prev-image-${productId}`}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={nextImage}
+                className="absolute right-1 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity z-[2]"
+                data-testid={`button-next-image-${productId}`}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 z-[2]">
+                {images.map((_, idx) => (
+                  <span
+                    key={idx}
+                    className={`w-1.5 h-1.5 rounded-full transition-colors ${idx === currentImageIndex ? 'bg-white' : 'bg-white/40'}`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </Link>
       <div className="p-4 flex flex-col gap-2">
         <div>
-          <h3 className="font-semibold text-base sm:text-lg line-clamp-1" data-testid={`text-product-name-${productId}`}>{product.name}</h3>
+          <Link href={`/product/${productId}`}>
+            <h3 className="font-semibold text-base sm:text-lg line-clamp-1 hover:text-primary cursor-pointer" data-testid={`text-product-name-${productId}`}>{product.name}</h3>
+          </Link>
+
+          {ratingInfo && ratingInfo.count > 0 && (
+            <div className="flex items-center gap-1 mt-0.5" data-testid={`rating-${productId}`}>
+              <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
+              <span className="text-xs font-medium">{ratingInfo.avg}</span>
+              <span className="text-xs text-muted-foreground">({ratingInfo.count})</span>
+            </div>
+          )}
+
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-primary font-bold text-lg sm:text-xl" data-testid={`text-product-price-${productId}`}>
               ₹{selling}
@@ -95,7 +136,11 @@ export function ProductCard({ productId }: { productId: string }) {
         </div>
 
         <div className="mt-auto pt-1">
-          {quantity === 0 ? (
+          {isOutOfStock ? (
+            <Button disabled className="w-full py-6 rounded-lg" data-testid={`button-oos-${productId}`}>
+              Out of Stock
+            </Button>
+          ) : quantity === 0 ? (
             <Button
               onClick={() => updateCartQuantity(product.id, 1)}
               className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-6 rounded-lg shadow-sm"

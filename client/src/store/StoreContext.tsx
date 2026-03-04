@@ -52,6 +52,11 @@ export type PaymentSettings = {
   storeName: string;
 };
 
+export type ProductRating = {
+  avg: number;
+  count: number;
+};
+
 interface StoreContextType {
   categories: Category[];
   products: Product[];
@@ -60,6 +65,9 @@ interface StoreContextType {
   orders: Order[];
   paymentSettings: PaymentSettings;
   logo: string;
+  wishlist: string[];
+  recentlyViewed: string[];
+  ratings: Record<string, ProductRating>;
   addCategory: (name: string) => Promise<void>;
   deleteCategory: (id: string) => Promise<void>;
   addProduct: (product: Omit<Product, 'id'>) => Promise<void>;
@@ -74,6 +82,9 @@ interface StoreContextType {
   updateOrderStatus: (orderID: string, status: string) => void;
   updatePaymentSettings: (settings: PaymentSettings) => void;
   updateLogo: (url: string) => void;
+  toggleWishlist: (productId: string) => void;
+  addRecentlyViewed: (productId: string) => void;
+  refreshRatings: () => Promise<void>;
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
   refreshProducts: () => Promise<void>;
@@ -117,6 +128,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [paymentSettings, setPaymentSettings] = useState<PaymentSettings>({ upiId: "9897164885@upi", qrCode: "", storeName: "Madina Islamic Store" });
   const [logo, setLogo] = useState("");
+  const [wishlist, setWishlist] = useState<string[]>([]);
+  const [recentlyViewed, setRecentlyViewed] = useState<string[]>([]);
+  const [ratings, setRatings] = useState<Record<string, ProductRating>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
@@ -143,6 +157,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
     } catch (err) {
       console.error("Failed to fetch categories:", err);
+    }
+  }, []);
+
+  const fetchRatings = useCallback(async () => {
+    try {
+      const res = await fetch("/api/ratings");
+      if (res.ok) {
+        const data = await res.json();
+        setRatings(data);
+      }
+    } catch (err) {
+      console.error("Failed to fetch ratings:", err);
     }
   }, []);
 
@@ -205,6 +231,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const savedOrders = localStorage.getItem('madina_orders');
     const savedPayment = localStorage.getItem('madina_payment_settings');
     const savedLogo = localStorage.getItem('madina_logo');
+    const savedWishlist = localStorage.getItem('madina_wishlist');
+    const savedRecent = localStorage.getItem('madina_recently_viewed');
 
     if (savedBanners) setBanners(JSON.parse(savedBanners));
     if (savedCart) setCart(JSON.parse(savedCart));
@@ -214,8 +242,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setPaymentSettings({ storeName: "Madina Islamic Store", ...parsed });
     }
     if (savedLogo) setLogo(savedLogo);
+    if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
+    if (savedRecent) setRecentlyViewed(JSON.parse(savedRecent));
 
-    Promise.all([fetchProducts(), fetchCategories()]).then(() => {
+    Promise.all([fetchProducts(), fetchCategories(), fetchRatings()]).then(() => {
       setIsLoaded(true);
     });
 
@@ -225,7 +255,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (wsRef.current) wsRef.current.close();
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
     };
-  }, [fetchProducts, fetchCategories, connectWebSocket]);
+  }, [fetchProducts, fetchCategories, fetchRatings, connectWebSocket]);
 
   useEffect(() => {
     if (isLoaded) {
@@ -234,8 +264,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('madina_orders', JSON.stringify(orders));
       localStorage.setItem('madina_payment_settings', JSON.stringify(paymentSettings));
       localStorage.setItem('madina_logo', logo);
+      localStorage.setItem('madina_wishlist', JSON.stringify(wishlist));
+      localStorage.setItem('madina_recently_viewed', JSON.stringify(recentlyViewed));
     }
-  }, [banners, cart, orders, paymentSettings, logo, isLoaded]);
+  }, [banners, cart, orders, paymentSettings, logo, wishlist, recentlyViewed, isLoaded]);
 
   const addCategory = async (name: string) => {
     try {
@@ -360,7 +392,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setLogo(url);
   };
 
+  const toggleWishlist = (productId: string) => {
+    setWishlist(prev =>
+      prev.includes(productId)
+        ? prev.filter(id => id !== productId)
+        : [...prev, productId]
+    );
+  };
+
+  const addRecentlyViewed = (productId: string) => {
+    setRecentlyViewed(prev => {
+      const filtered = prev.filter(id => id !== productId);
+      return [productId, ...filtered].slice(0, 6);
+    });
+  };
+
+  const refreshRatings = async () => {
+    await fetchRatings();
+  };
+
   const updateCartQuantity = (productId: string, delta: number) => {
+    const product = products.find(p => p.id === productId);
+    if (product && product.stock === 0) return;
+
     setCart((prev) => {
       const existing = prev.find((item) => item.productId === productId);
       if (existing) {
@@ -420,6 +474,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         orders,
         paymentSettings,
         logo,
+        wishlist,
+        recentlyViewed,
+        ratings,
         addCategory,
         deleteCategory,
         addProduct,
@@ -434,6 +491,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         updateOrderStatus,
         updatePaymentSettings,
         updateLogo,
+        toggleWishlist,
+        addRecentlyViewed,
+        refreshRatings,
         cartOpen,
         setCartOpen,
         refreshProducts,

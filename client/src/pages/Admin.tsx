@@ -41,9 +41,11 @@ export default function Admin() {
   const [categorySearch, setCategorySearch] = useState("");
 
   const [newProductName, setNewProductName] = useState("");
+  const [newProductDescription, setNewProductDescription] = useState("");
   const [newProductMrp, setNewProductMrp] = useState("");
   const [newProductSellingPrice, setNewProductSellingPrice] = useState("");
   const [newProductCategoryId, setNewProductCategoryId] = useState("");
+  const [newProductStock, setNewProductStock] = useState("");
   const [productImagePreviews, setProductImagePreviews] = useState<{ file: File; preview: string }[]>([]);
   const [productSearch, setProductSearch] = useState("");
 
@@ -105,19 +107,25 @@ export default function Admin() {
     const mrp = Number(newProductMrp) || Number(newProductSellingPrice);
     const selling = Number(newProductSellingPrice);
 
+    const stockVal = newProductStock === "" ? -1 : parseInt(newProductStock);
+
     await addProduct({
       name: newProductName,
+      description: newProductDescription,
       price: selling,
       mrpPrice: mrp,
       sellingPrice: selling,
       categoryId: newProductCategoryId,
-      images: imageUrls
+      images: imageUrls,
+      stock: stockVal,
     });
 
     setNewProductName("");
+    setNewProductDescription("");
     setNewProductMrp("");
     setNewProductSellingPrice("");
     setNewProductCategoryId("");
+    setNewProductStock("");
     setProductImagePreviews([]);
     if (productFileRef.current) productFileRef.current.value = "";
     toast({ title: "Product added successfully" });
@@ -221,14 +229,6 @@ export default function Admin() {
                     <Input value={newProductName} onChange={(e) => setNewProductName(e.target.value)} placeholder="e.g. Premium Oudh" data-testid="input-product-name" />
                   </div>
                   <div className="space-y-2">
-                    <Label>MRP (₹)</Label>
-                    <Input type="number" value={newProductMrp} onChange={(e) => setNewProductMrp(e.target.value)} placeholder="e.g. 350" data-testid="input-product-mrp" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Selling Price (₹) *</Label>
-                    <Input type="number" value={newProductSellingPrice} onChange={(e) => setNewProductSellingPrice(e.target.value)} placeholder="e.g. 250" data-testid="input-product-selling-price" />
-                  </div>
-                  <div className="space-y-2">
                     <Label>Category *</Label>
                     <Select value={newProductCategoryId} onValueChange={setNewProductCategoryId}>
                       <SelectTrigger data-testid="select-product-category">
@@ -240,6 +240,29 @@ export default function Admin() {
                         ))}
                       </SelectContent>
                     </Select>
+                  </div>
+                  <div className="space-y-2 md:col-span-2">
+                    <Label>Description</Label>
+                    <textarea
+                      value={newProductDescription}
+                      onChange={(e) => setNewProductDescription(e.target.value)}
+                      placeholder="Product description..."
+                      className="w-full min-h-[60px] rounded-md border border-border bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      data-testid="input-product-description"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>MRP (₹)</Label>
+                    <Input type="number" value={newProductMrp} onChange={(e) => setNewProductMrp(e.target.value)} placeholder="e.g. 350" data-testid="input-product-mrp" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Selling Price (₹) *</Label>
+                    <Input type="number" value={newProductSellingPrice} onChange={(e) => setNewProductSellingPrice(e.target.value)} placeholder="e.g. 250" data-testid="input-product-selling-price" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Stock Quantity</Label>
+                    <Input type="number" value={newProductStock} onChange={(e) => setNewProductStock(e.target.value)} placeholder="Leave empty for unlimited" data-testid="input-product-stock" />
+                    <p className="text-[10px] text-muted-foreground">Set to 0 for "Out of Stock". Leave empty for unlimited.</p>
                   </div>
                   <div className="space-y-2">
                     <Label>Product Images</Label>
@@ -328,7 +351,10 @@ export default function Admin() {
                             <><span className="line-through">₹{product.mrpPrice}</span> → </>
                           ) : null}
                           <span className="font-semibold text-primary">₹{product.sellingPrice || product.price}</span>
-                          {' '}• {categories.find(c => c.id === product.categoryId)?.name || 'Unknown'} • {product.images?.length || 0} image(s)
+                          {' '}• {categories.find(c => c.id === product.categoryId)?.name || 'Unknown'}
+                          {' '}• {product.images?.length || 0} image(s)
+                          {product.stock === 0 && <span className="text-red-600 font-semibold"> • Out of Stock</span>}
+                          {product.stock !== undefined && product.stock > 0 && product.stock <= 5 && <span className="text-amber-600 font-semibold"> • Only {product.stock} left</span>}
                         </p>
                       </div>
                       <Button variant="ghost" size="icon" onClick={() => deleteProduct(product.id)} className="text-destructive hover:bg-destructive/10 flex-shrink-0" data-testid={`button-delete-product-${product.id}`}>
