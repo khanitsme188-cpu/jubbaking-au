@@ -1,6 +1,6 @@
 import { useStore } from "@/store/StoreContext";
 import { Link } from "wouter";
-import { ShoppingCart, ShieldCheck } from "lucide-react";
+import { ShoppingBag, ShieldCheck } from "lucide-react";
 import { Button } from "./ui/button";
 
 export function Header() {
@@ -39,7 +39,7 @@ export function Header() {
           onClick={() => setCartOpen(true)}
           data-testid="button-open-cart"
         >
-          <ShoppingCart className="w-6 h-6" />
+          <ShoppingBag className="w-6 h-6" />
           {totalItems > 0 && (
             <span className="absolute top-0 right-0 -mt-1 -mr-1 bg-secondary text-primary text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm" data-testid="text-cart-count">
               {totalItems}
