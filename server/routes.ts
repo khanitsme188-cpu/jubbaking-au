@@ -371,6 +371,20 @@ export async function registerRoutes(
     }
   });
 
+  app.delete("/api/orders/:orderID", adminAuth, async (req, res) => {
+    try {
+      const { orderID } = req.params;
+      const deleted = await storage.deleteOrder(orderID);
+      if (!deleted) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting order:", error);
+      res.status(500).json({ error: "Failed to delete order" });
+    }
+  });
+
   // --- Wishlist ---
   app.get("/api/wishlist/:deviceId", async (req, res) => {
     try {

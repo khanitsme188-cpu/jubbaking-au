@@ -22,6 +22,7 @@ export type HeroBanner = {
   id: string;
   image: string;
   enabled: boolean;
+  sortOrder: number;
 };
 
 type CartItem = {
@@ -76,10 +77,12 @@ interface StoreContextType {
   addBanner: (image: string) => Promise<void>;
   deleteBanner: (id: string) => Promise<void>;
   toggleBanner: (id: string) => Promise<void>;
+  updateBannerOrder: (id: string, sortOrder: number) => Promise<void>;
   updateCartQuantity: (productId: string, delta: number) => void;
   clearCart: () => void;
   saveOrder: (order: any) => Promise<string>;
   updateOrderStatus: (orderID: string, status: string) => Promise<void>;
+  deleteOrder: (orderID: string) => Promise<void>;
   updatePaymentSettings: (settings: PaymentSettings) => Promise<void>;
   updateLogo: (url: string) => Promise<void>;
   toggleWishlist: (productId: string) => Promise<void>;
@@ -129,7 +132,7 @@ function normalizeCategory(c: any): Category {
 }
 
 function normalizeBanner(b: any): HeroBanner {
-  return { id: b.id, image: b.image, enabled: b.enabled !== false };
+  return { id: b.id, image: b.image, enabled: b.enabled !== false, sortOrder: b.sortOrder ?? b.sort_order ?? 0 };
 }
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
@@ -524,6 +527,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const updateBannerOrder = async (id: string, sortOrder: number) => {
+    try {
+      const res = await fetch(`/api/banners/${id}`, {
+        method: "PUT",
+        headers: adminHeaders(),
+        body: JSON.stringify({ sortOrder }),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setBanners(prev => {
+          const newBanners = prev.map(b => b.id === id ? normalizeBanner(updated) : b);
+          return newBanners.sort((a, b) => a.sortOrder - b.sortOrder);
+        });
+      }
+    } catch (err) {
+      console.error("Failed to update banner order:", err);
+    }
+  };
+
   const updatePaymentSettings = async (settings: PaymentSettings) => {
     try {
       const res = await fetch("/api/store-settings", {
@@ -672,6 +694,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const deleteOrder = async (orderID: string) => {
+    try {
+      const res = await fetch(`/api/orders/${orderID}`, {
+        method: "DELETE",
+        headers: adminHeaders(),
+      });
+      if (res.ok) {
+        setOrders(prev => prev.filter(o => o.orderID !== orderID));
+      }
+    } catch (err) {
+      console.error("Failed to delete order:", err);
+    }
+  };
+
   const clearCart = () => setCart([]);
 
   const refreshProducts = async () => {
@@ -705,10 +741,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         addBanner,
         deleteBanner,
         toggleBanner,
+        updateBannerOrder,
         updateCartQuantity,
         clearCart,
         saveOrder,
         updateOrderStatus,
+        deleteOrder,
         updatePaymentSettings,
         updateLogo,
         toggleWishlist,

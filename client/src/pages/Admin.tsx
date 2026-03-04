@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trash2, Search, Upload, Image, Loader2, X } from "lucide-react";
+import { Trash2, Search, Upload, Image, Loader2, X, Eye, EyeOff, ChevronDown, ChevronUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useImageUpload } from "@/hooks/use-image-upload";
 
@@ -30,9 +30,11 @@ export default function Admin() {
     addBanner,
     deleteBanner,
     toggleBanner,
+    updateBannerOrder,
     logo,
     updateLogo,
     updateOrderStatus,
+    deleteOrder,
     refreshOrders
   } = useStore();
 
@@ -52,10 +54,14 @@ export default function Admin() {
 
   const [bannerUploading, setBannerUploading] = useState(false);
   const [logoUploading, setLogoUploading] = useState(false);
+  const [qrUploading, setQrUploading] = useState(false);
+  const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
+  const [deleteConfirmOrder, setDeleteConfirmOrder] = useState<string | null>(null);
 
   const productFileRef = useRef<HTMLInputElement>(null);
   const bannerFileRef = useRef<HTMLInputElement>(null);
   const logoFileRef = useRef<HTMLInputElement>(null);
+  const qrFileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -166,11 +172,36 @@ export default function Admin() {
     if (logoFileRef.current) logoFileRef.current.value = "";
   };
 
+  const handleQrUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setQrUploading(true);
+    const result = await uploadImage(file, "/api/upload/qr-code");
+    if (result) {
+      updatePaymentSettings({ ...paymentSettings, qrCode: result.objectPath });
+      toast({ title: "QR code uploaded" });
+    }
+    setQrUploading(false);
+    if (qrFileRef.current) qrFileRef.current.value = "";
+  };
+
+  const handleRemoveQr = () => {
+    updatePaymentSettings({ ...paymentSettings, qrCode: "" });
+    toast({ title: "QR code removed" });
+  };
+
   const handleAddCategory = async () => {
     if (!newCategoryName) return;
     await addCategory(newCategoryName);
     setNewCategoryName("");
     toast({ title: "Category added" });
+  };
+
+  const handleDeleteOrder = async (orderID: string) => {
+    await deleteOrder(orderID);
+    setDeleteConfirmOrder(null);
+    toast({ title: `Order ${orderID} deleted` });
   };
 
   const filteredCategories = categories.filter(c => c.name.toLowerCase().includes(categorySearch.toLowerCase()));
@@ -288,7 +319,7 @@ export default function Admin() {
                       />
                       <Upload className="w-8 h-8 mx-auto text-primary/40 mb-2" />
                       <p className="text-sm text-muted-foreground">Click to select images</p>
-                      <p className="text-xs text-muted-foreground mt-1">JPG, PNG, WebP • Max 5MB each</p>
+                      <p className="text-xs text-muted-foreground mt-1">JPG, PNG, WebP</p>
                     </div>
                   </div>
                 </div>
@@ -454,7 +485,7 @@ export default function Admin() {
                     <>
                       <Image className="w-10 h-10 mx-auto text-primary/40 mb-3" />
                       <p className="text-sm text-muted-foreground">Click to upload a banner image</p>
-                      <p className="text-xs text-muted-foreground mt-1">JPG, PNG, WebP • Max 5MB</p>
+                      <p className="text-xs text-muted-foreground mt-1">JPG, PNG, WebP</p>
                     </>
                   )}
                 </div>
@@ -464,27 +495,48 @@ export default function Admin() {
             <Card>
               <CardHeader>
                 <CardTitle>Existing Banners</CardTitle>
+                <CardDescription>Lower display order number appears first in the slider</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  {banners.map(banner => (
+                  {[...banners].sort((a, b) => a.sortOrder - b.sortOrder).map(banner => (
                     <div key={banner.id} className="relative group rounded-xl overflow-hidden border bg-white shadow-sm" data-testid={`card-banner-${banner.id}`}>
-                      <img src={banner.image} alt="Banner" className="w-full h-40 object-cover" />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                        <Button
-                          variant={banner.enabled ? "default" : "secondary"}
-                          size="sm"
-                          onClick={() => toggleBanner(banner.id)}
-                        >
-                          {banner.enabled ? "Disable" : "Enable"}
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => deleteBanner(banner.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                      <img src={banner.image} alt="Banner" className="w-full h-40 object-contain bg-black" />
+                      <div className="p-3 space-y-2">
+                        <div className="flex items-center gap-2">
+                          <Label className="text-xs whitespace-nowrap">Display Order:</Label>
+                          <Input
+                            type="number"
+                            value={banner.sortOrder}
+                            onChange={(e) => updateBannerOrder(banner.id, parseInt(e.target.value) || 0)}
+                            className="h-7 w-20 text-xs"
+                            data-testid={`input-banner-order-${banner.id}`}
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant={banner.enabled ? "default" : "secondary"}
+                            size="sm"
+                            className="flex-1 text-xs h-7"
+                            onClick={() => toggleBanner(banner.id)}
+                            data-testid={`button-toggle-banner-${banner.id}`}
+                          >
+                            {banner.enabled ? (
+                              <><Eye className="w-3 h-3 mr-1" /> Enabled</>
+                            ) : (
+                              <><EyeOff className="w-3 h-3 mr-1" /> Disabled</>
+                            )}
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            className="h-7"
+                            onClick={() => deleteBanner(banner.id)}
+                            data-testid={`button-delete-banner-${banner.id}`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
                       </div>
                       {!banner.enabled && (
                         <div className="absolute top-2 right-2 bg-destructive text-destructive-foreground text-[10px] px-2 py-0.5 rounded-full font-bold uppercase">
@@ -505,7 +557,7 @@ export default function Admin() {
             <Card>
               <CardHeader>
                 <CardTitle>Order History</CardTitle>
-                <CardDescription>View all recent orders placed via WhatsApp</CardDescription>
+                <CardDescription>Manage all orders — view details, update status, or delete</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
@@ -514,16 +566,27 @@ export default function Admin() {
                   ) : (
                     orders.map((order: any) => (
                       <div key={order.orderID} className="p-4 border rounded-xl bg-white shadow-sm space-y-3" data-testid={`card-order-${order.orderID}`}>
-                        <div className="flex justify-between items-start border-b pb-2">
+                        <div className="flex justify-between items-start">
                           <div>
                             <span className="text-xs font-bold text-primary block">{order.orderID}</span>
                             <span className="text-[10px] text-muted-foreground">{order.date}</span>
                           </div>
-                          <div className="text-right">
-                            <span className="text-sm font-bold block text-primary">Rs {order.total}</span>
-                            <span className="text-[10px] bg-secondary/20 text-secondary px-2 py-0.5 rounded-full uppercase font-bold">
-                              {order.areaType}
-                            </span>
+                          <div className="text-right flex items-start gap-2">
+                            <div>
+                              <span className="text-sm font-bold block text-primary">Rs {order.total}</span>
+                              <span className="text-[10px] bg-secondary/20 text-secondary px-2 py-0.5 rounded-full uppercase font-bold">
+                                {order.areaType}
+                              </span>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 w-7 p-0"
+                              onClick={() => setExpandedOrder(expandedOrder === order.orderID ? null : order.orderID)}
+                              data-testid={`button-view-order-${order.orderID}`}
+                            >
+                              {expandedOrder === order.orderID ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                            </Button>
                           </div>
                         </div>
 
@@ -557,31 +620,71 @@ export default function Admin() {
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 text-xs">
-                          <div>
-                            <p className="font-bold">Customer:</p>
-                            <p className="text-muted-foreground">{order.customerName}</p>
-                          </div>
-                          <div>
-                            <p className="font-bold">Mobile:</p>
-                            <p className="text-muted-foreground">{order.mobile}</p>
-                          </div>
-                          <div className="col-span-2">
-                            <p className="font-bold">Address:</p>
-                            <p className="text-muted-foreground truncate">{order.address}</p>
-                          </div>
-                        </div>
-                        <div className="bg-muted/30 p-2 rounded-lg space-y-1">
-                          {order.items.map((item: any, idx: number) => (
-                            <div key={idx} className="flex justify-between text-[10px]">
-                              <span>{item.name} x {item.quantity}</span>
-                              <span>Rs {item.price * item.quantity}</span>
+                        {expandedOrder === order.orderID && (
+                          <div className="animate-in slide-in-from-top-2 duration-200">
+                            <div className="grid grid-cols-2 gap-2 text-xs">
+                              <div>
+                                <p className="font-bold">Customer:</p>
+                                <p className="text-muted-foreground">{order.customerName}</p>
+                              </div>
+                              <div>
+                                <p className="font-bold">Mobile:</p>
+                                <p className="text-muted-foreground">{order.mobile}</p>
+                              </div>
+                              <div className="col-span-2">
+                                <p className="font-bold">Address:</p>
+                                <p className="text-muted-foreground">{order.address}</p>
+                              </div>
                             </div>
-                          ))}
-                          <div className="border-t pt-1 mt-1 flex justify-between font-bold text-[10px]">
-                            <span>Delivery</span>
-                            <span>{order.delivery === 0 ? 'Free' : `Rs ${order.delivery}`}</span>
+                            <div className="bg-muted/30 p-2 rounded-lg space-y-1 mt-2">
+                              {order.items.map((item: any, idx: number) => (
+                                <div key={idx} className="flex justify-between text-[10px]">
+                                  <span>{item.name} x {item.quantity}</span>
+                                  <span>Rs {item.price * item.quantity}</span>
+                                </div>
+                              ))}
+                              <div className="border-t pt-1 mt-1 flex justify-between font-bold text-[10px]">
+                                <span>Delivery</span>
+                                <span>{order.delivery === 0 ? 'Free' : `Rs ${order.delivery}`}</span>
+                              </div>
+                            </div>
                           </div>
+                        )}
+
+                        <div className="flex items-center gap-2 pt-1 border-t border-border/30">
+                          {deleteConfirmOrder === order.orderID ? (
+                            <div className="flex items-center gap-2 w-full">
+                              <span className="text-xs text-destructive font-medium flex-1">Are you sure you want to delete this order?</span>
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                className="h-7 text-xs"
+                                onClick={() => handleDeleteOrder(order.orderID)}
+                                data-testid={`button-confirm-delete-order-${order.orderID}`}
+                              >
+                                Yes, Delete
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 text-xs"
+                                onClick={() => setDeleteConfirmOrder(null)}
+                              >
+                                Cancel
+                              </Button>
+                            </div>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 text-xs text-destructive hover:bg-destructive/10"
+                              onClick={() => setDeleteConfirmOrder(order.orderID)}
+                              data-testid={`button-delete-order-${order.orderID}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5 mr-1" />
+                              Delete Order
+                            </Button>
+                          )}
                         </div>
                       </div>
                     ))
@@ -670,21 +773,60 @@ export default function Admin() {
                     data-testid="input-upi-id"
                   />
                 </div>
+
                 <div className="space-y-2">
-                  <Label htmlFor="qrCode">QR Code Image URL</Label>
-                  <Input
-                    id="qrCode"
-                    value={paymentSettings.qrCode}
-                    onChange={(e) => updatePaymentSettings({ ...paymentSettings, qrCode: e.target.value })}
-                    placeholder="https://your-qr-image-url.png"
-                    data-testid="input-qr-code"
-                  />
-                </div>
-                {paymentSettings.qrCode && (
-                  <div className="pt-4 flex justify-center">
-                    <img src={paymentSettings.qrCode} alt="QR Preview" className="w-48 h-48 object-contain border rounded-lg p-2 bg-white" />
+                  <Label>UPI QR Code</Label>
+                  <div className="flex items-start gap-4">
+                    <div className="flex-shrink-0">
+                      {paymentSettings.qrCode ? (
+                        <img src={paymentSettings.qrCode} alt="QR Code" className="w-32 h-32 object-contain border rounded-lg p-1 bg-white" />
+                      ) : (
+                        <div className="w-32 h-32 rounded-lg border-2 border-dashed border-primary/20 flex items-center justify-center">
+                          <Image className="w-8 h-8 text-primary/20" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 space-y-2">
+                      <div
+                        className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors ${qrUploading ? 'border-primary/60 bg-primary/5' : 'border-primary/30 hover:border-primary/60'}`}
+                        onClick={() => !qrUploading && qrFileRef.current?.click()}
+                      >
+                        <input
+                          ref={qrFileRef}
+                          type="file"
+                          accept="image/jpeg,image/jpg,image/png,image/webp"
+                          onChange={handleQrUpload}
+                          className="hidden"
+                          data-testid="input-qr-upload"
+                        />
+                        {qrUploading ? (
+                          <div className="flex items-center justify-center gap-2">
+                            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                            <span className="text-sm text-primary">Uploading...</span>
+                          </div>
+                        ) : (
+                          <>
+                            <Upload className="w-6 h-6 mx-auto text-primary/40 mb-1" />
+                            <p className="text-xs text-muted-foreground">{paymentSettings.qrCode ? "Replace QR code" : "Upload QR code"}</p>
+                          </>
+                        )}
+                      </div>
+                      {paymentSettings.qrCode && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive text-xs"
+                          onClick={handleRemoveQr}
+                          data-testid="button-remove-qr"
+                        >
+                          <Trash2 className="w-3.5 h-3.5 mr-1" />
+                          Remove QR Code
+                        </Button>
+                      )}
+                      <p className="text-[10px] text-muted-foreground">If QR code is removed, the QR payment option will be hidden from checkout.</p>
+                    </div>
                   </div>
-                )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

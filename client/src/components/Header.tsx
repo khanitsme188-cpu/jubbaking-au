@@ -1,14 +1,15 @@
 import { useState, useRef, useEffect } from "react";
 import { useStore } from "@/store/StoreContext";
 import { Link, useLocation } from "wouter";
-import { ShoppingCart, ShieldCheck, Heart, Search, X } from "lucide-react";
+import { ShoppingCart, ShieldCheck, Heart, Search, X, Menu, Home, ShoppingBag, LayoutGrid, Phone } from "lucide-react";
 import { Button } from "./ui/button";
 
 export function Header() {
   const { cart, setCartOpen, logo, wishlist, products, categories } = useStore();
   const [searchQuery, setSearchQuery] = useState("");
   const [showResults, setShowResults] = useState(false);
-  const [, navigate] = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [location, navigate] = useLocation();
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -50,18 +51,43 @@ export function Header() {
     return 0;
   };
 
+  const scrollToSection = (sectionId: string) => {
+    setMobileMenuOpen(false);
+    if (location !== "/") {
+      navigate("/");
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }, 300);
+    } else {
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const navItems = [
+    { label: "Home", icon: Home, action: () => { setMobileMenuOpen(false); navigate("/"); } },
+    { label: "Products", icon: ShoppingBag, action: () => scrollToSection("products-section") },
+    { label: "Categories", icon: LayoutGrid, action: () => scrollToSection("categories-section") },
+    { label: "Contact", icon: Phone, action: () => scrollToSection("footer-section") },
+  ];
+
   return (
     <header className="sticky top-0 z-40 w-full bg-primary text-primary-foreground shadow-md">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <div className="flex items-center gap-1">
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="sm:hidden text-primary-foreground/80 hover:text-white p-2"
+            data-testid="button-mobile-menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
           <Link href="/admin">
             <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-white hover:bg-white/10 hidden sm:flex" data-testid="link-admin">
               <ShieldCheck className="w-4 h-4 mr-2" />
               Admin
             </Button>
-          </Link>
-          <Link href="/admin" className="sm:hidden text-primary-foreground/80 hover:text-white p-2">
-            <ShieldCheck className="w-5 h-5" />
           </Link>
         </div>
 
@@ -70,7 +96,7 @@ export function Header() {
             {logo && (
               <img src={logo} alt="Madina Islamic Store" className="h-10 w-10 rounded-full object-cover border-2 border-secondary" data-testid="img-logo" />
             )}
-            <h1 className="text-xl sm:text-2xl font-serif font-bold text-secondary tracking-wide text-center" data-testid="text-store-name">
+            <h1 className="text-2xl sm:text-3xl font-serif font-extrabold text-secondary tracking-wider text-center drop-shadow-sm" data-testid="text-store-name">
               MADINA ISLAMIC STORE
             </h1>
           </div>
@@ -109,6 +135,22 @@ export function Header() {
           </Button>
         </div>
       </div>
+
+      <nav className="hidden sm:block bg-primary/80 border-t border-white/10">
+        <div className="container mx-auto px-4 flex items-center justify-center gap-6">
+          {navItems.map(item => (
+            <button
+              key={item.label}
+              onClick={item.action}
+              className="flex items-center gap-1.5 py-2 text-sm font-medium text-primary-foreground/80 hover:text-secondary transition-colors"
+              data-testid={`nav-${item.label.toLowerCase()}`}
+            >
+              <item.icon className="w-3.5 h-3.5" />
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </nav>
 
       <div className="bg-primary/90 border-t border-white/10 px-4 pb-3 pt-1">
         <div className="container mx-auto max-w-xl" ref={searchRef}>
@@ -180,6 +222,30 @@ export function Header() {
           </div>
         </div>
       </div>
+
+      {mobileMenuOpen && (
+        <div className="sm:hidden bg-primary/95 border-t border-white/10 animate-in slide-in-from-top-2 duration-200">
+          <div className="container mx-auto px-4 py-2">
+            {navItems.map(item => (
+              <button
+                key={item.label}
+                onClick={item.action}
+                className="flex items-center gap-3 w-full py-3 text-sm font-medium text-primary-foreground/80 hover:text-secondary transition-colors border-b border-white/5 last:border-0"
+                data-testid={`nav-mobile-${item.label.toLowerCase()}`}
+              >
+                <item.icon className="w-4 h-4" />
+                {item.label}
+              </button>
+            ))}
+            <Link href="/admin" onClick={() => setMobileMenuOpen(false)}>
+              <div className="flex items-center gap-3 w-full py-3 text-sm font-medium text-primary-foreground/80 hover:text-secondary transition-colors">
+                <ShieldCheck className="w-4 h-4" />
+                Admin
+              </div>
+            </Link>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

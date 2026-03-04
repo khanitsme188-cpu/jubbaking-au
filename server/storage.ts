@@ -38,6 +38,7 @@ export interface IStorage {
   getOrderByOrderID(orderID: string): Promise<Order | undefined>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrderStatus(orderID: string, status: string): Promise<Order | undefined>;
+  deleteOrder(orderID: string): Promise<boolean>;
   getNextOrderNumber(): Promise<number>;
 
   getWishlist(deviceId: string): Promise<WishlistItem[]>;
@@ -184,6 +185,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(orders.orderID, orderID))
       .returning();
     return updated;
+  }
+
+  async deleteOrder(orderID: string): Promise<boolean> {
+    const result = await db.delete(orders).where(eq(orders.orderID, orderID)).returning();
+    return result.length > 0;
   }
 
   async getNextOrderNumber(): Promise<number> {

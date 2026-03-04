@@ -9,7 +9,6 @@ import { useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import upiQrImage from "@/assets/upi-qr.jpeg";
 
 function generateUpiDeepLink(upiId: string, storeName: string, amount: number, orderID: string): string {
   const params = new URLSearchParams({
@@ -279,11 +278,15 @@ export function CartDrawer() {
                         <p className="text-xs font-bold text-muted-foreground uppercase">UPI ID</p>
                         <p className="text-sm font-bold text-primary">{paymentSettings.upiId}</p>
                       </div>
-                      <div className="flex justify-center">
-                        <img src={upiQrImage} alt="UPI QR Code" className="w-44 h-44 object-contain rounded-lg shadow-sm border bg-white p-2" />
-                      </div>
+                      {paymentSettings.qrCode && (
+                        <div className="flex justify-center">
+                          <img src={paymentSettings.qrCode} alt="UPI QR Code" className="w-44 h-44 object-contain rounded-lg shadow-sm border bg-white p-2" />
+                        </div>
+                      )}
                       <p className="text-[10px] text-muted-foreground px-2">
-                        Scan QR or tap "Pay Now via UPI" below to open your payment app directly.
+                        {paymentSettings.qrCode
+                          ? 'Scan QR or tap "Pay Now via UPI" below to open your payment app directly.'
+                          : 'Tap "Pay Now via UPI" below to open your payment app directly.'}
                       </p>
                     </div>
                   )}
