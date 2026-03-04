@@ -414,7 +414,6 @@ export default function Home() {
         )}
       </main>
 
-      <RecentlyViewedSection />
 
       <footer id="footer-section" className="bg-primary text-primary-foreground py-10 mt-auto border-t-[6px] border-secondary">
         <div className="container mx-auto px-4 flex flex-col items-center gap-6">
