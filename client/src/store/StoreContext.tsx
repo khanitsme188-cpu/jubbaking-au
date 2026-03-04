@@ -38,6 +38,13 @@ type Order = {
   discount: number;
   total: number;
   paymentMethod: string;
+  paymentStatus: string;
+};
+
+export type PaymentSettings = {
+  upiId: string;
+  qrCode: string;
+  storeName: string;
 };
 
 interface StoreContextType {
@@ -46,7 +53,7 @@ interface StoreContextType {
   banners: HeroBanner[];
   cart: CartItem[];
   orders: Order[];
-  paymentSettings: { upiId: string; qrCode: string };
+  paymentSettings: PaymentSettings;
   logo: string;
   addCategory: (name: string) => void;
   deleteCategory: (id: string) => void;
@@ -59,7 +66,8 @@ interface StoreContextType {
   updateCartQuantity: (productId: string, delta: number) => void;
   clearCart: () => void;
   saveOrder: (order: any) => string;
-  updatePaymentSettings: (settings: { upiId: string; qrCode: string }) => void;
+  updateOrderStatus: (orderID: string, status: string) => void;
+  updatePaymentSettings: (settings: PaymentSettings) => void;
   updateLogo: (url: string) => void;
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
@@ -87,7 +95,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [banners, setBanners] = useState<HeroBanner[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [paymentSettings, setPaymentSettings] = useState({ upiId: "9897164885@upi", qrCode: "" });
+  const [paymentSettings, setPaymentSettings] = useState<PaymentSettings>({ upiId: "9897164885@upi", qrCode: "", storeName: "Madina Islamic Store" });
   const [logo, setLogo] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -106,7 +114,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (savedBanners) setBanners(JSON.parse(savedBanners));
     if (savedCart) setCart(JSON.parse(savedCart));
     if (savedOrders) setOrders(JSON.parse(savedOrders));
-    if (savedPayment) setPaymentSettings(JSON.parse(savedPayment));
+    if (savedPayment) {
+      const parsed = JSON.parse(savedPayment);
+      setPaymentSettings({ storeName: "Madina Islamic Store", ...parsed });
+    }
     if (savedLogo) setLogo(savedLogo);
 
     setIsLoaded(true);
@@ -160,7 +171,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setBanners(prev => prev.map(b => b.id === id ? { ...b, enabled: !b.enabled } : b));
   };
 
-  const updatePaymentSettings = (settings: { upiId: string; qrCode: string }) => {
+  const updatePaymentSettings = (settings: PaymentSettings) => {
     setPaymentSettings(settings);
   };
 
@@ -199,10 +210,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...orderData,
       orderID,
       date: now.toLocaleString(),
+      paymentStatus: orderData.paymentStatus || "Pending Payment",
     };
 
     setOrders(prev => [newOrder, ...prev]);
     return orderID;
+  };
+
+  const updateOrderStatus = (orderID: string, status: string) => {
+    setOrders(prev => prev.map(o => o.orderID === orderID ? { ...o, paymentStatus: status } : o));
   };
 
   const clearCart = () => setCart([]);
@@ -230,6 +246,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         updateCartQuantity,
         clearCart,
         saveOrder,
+        updateOrderStatus,
         updatePaymentSettings,
         updateLogo,
         cartOpen,

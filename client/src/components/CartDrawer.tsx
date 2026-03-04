@@ -4,16 +4,31 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Minus, Plus, Trash2, MessageCircle } from "lucide-react";
+import { Minus, Plus, Trash2, MessageCircle, Smartphone } from "lucide-react";
 import { useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import upiQrImage from "@/assets/upi-qr.jpeg";
 
+function generateUpiDeepLink(upiId: string, storeName: string, amount: number, orderID: string): string {
+  const params = new URLSearchParams({
+    pa: upiId,
+    pn: storeName,
+    am: amount.toFixed(2),
+    tn: `Order ${orderID}`,
+    cu: "INR",
+  });
+  return `upi://pay?${params.toString()}`;
+}
+
+function isMobileDevice(): boolean {
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+}
+
 export function CartDrawer() {
   const { cart, products, updateCartQuantity, cartOpen, setCartOpen, clearCart, saveOrder, paymentSettings } = useStore();
-  
+
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
   const [masjid, setMasjid] = useState("");
@@ -29,8 +44,7 @@ export function CartDrawer() {
   }).filter(item => item.product !== undefined);
 
   const subtotal = cartItems.reduce((sum, item) => sum + (item.product!.price * item.quantity), 0);
-  
-  // Delivery Logic
+
   let deliveryFee = 0;
   if (subtotal > 0) {
     if (areaType === "town") {
@@ -42,46 +56,32 @@ export function CartDrawer() {
 
   const isCouponValid = couponApplied && couponCode.toUpperCase() === "RAMADAN10" && subtotal >= 300;
   const discount = isCouponValid ? subtotal * 0.1 : 0;
-  
+
   const total = subtotal + deliveryFee - discount;
 
-  const handlePlaceOrder = () => {
-    if (!name || !address || !mobile) {
-      alert("Please fill in Name, Address, and Mobile number");
-      return;
-    }
-    setCartOpen(false);
-    // Navigate to a mock payment page or show a dialog
-    window.location.href = "/checkout/payment";
-  };
+  const buildOrderData = () => ({
+    customerName: name,
+    address,
+    nearbyMasjid: masjid,
+    mobile,
+    areaType,
+    items: cartItems.map(item => ({
+      productId: item.productId,
+      quantity: item.quantity,
+      name: item.product!.name,
+      price: item.product!.price
+    })),
+    subtotal,
+    delivery: deliveryFee,
+    discount,
+    total,
+    paymentMethod: paymentMethod === "cod" ? "Cash on Delivery" : "UPI Payment",
+    paymentStatus: paymentMethod === "cod" ? "Cash on Delivery" : "Pending Payment",
+  });
 
-  const handleWhatsAppOrder = () => {
-    if (!name || !address || !mobile) {
-      alert("Please fill in Name, Address, and Mobile number");
-      return;
-    }
-
-    const orderID = saveOrder({
-      customerName: name,
-      address,
-      nearbyMasjid: masjid,
-      mobile,
-      areaType,
-      items: cartItems.map(item => ({
-        productId: item.productId,
-        quantity: item.quantity,
-        name: item.product!.name,
-        price: item.product!.price
-      })),
-      subtotal,
-      delivery: deliveryFee,
-      discount,
-      total,
-      paymentMethod: paymentMethod === "cod" ? "Cash on Delivery" : "UPI Payment"
-    });
-
+  const buildWhatsAppMessage = (orderID: string) => {
     let message = `*Order ID: ${orderID}*\n\nAssalamualaikum Warahmatullahi Wabarakatuhu\n\nI would like to place the following order:\nMain apna order place karna chahta hoon:\n\n`;
-    
+
     cartItems.forEach(item => {
       message += `• ${item.product!.name} x ${item.quantity} (Rs ${item.product!.price * item.quantity})\n`;
     });
@@ -100,10 +100,10 @@ export function CartDrawer() {
     if (discount > 0) message += `Discount (RAMADAN10): -Rs ${discount}\n`;
     message += `*Total: Rs ${total}*\n`;
 
-    const encodedMessage = encodeURIComponent(message);
-    window.open(`https://api.whatsapp.com/send?phone=919897164885&text=${encodedMessage}`, '_blank');
-    
-    // Clear state
+    return message;
+  };
+
+  const resetForm = () => {
     setName("");
     setAddress("");
     setMasjid("");
@@ -112,6 +112,45 @@ export function CartDrawer() {
     setCouponApplied(false);
     clearCart();
     setCartOpen(false);
+  };
+
+  const handleUpiPayNow = () => {
+    if (!name || !address || !mobile) {
+      alert("Please fill in Name, Address, and Mobile number");
+      return;
+    }
+
+    const orderID = saveOrder(buildOrderData());
+    const upiLink = generateUpiDeepLink(paymentSettings.upiId, paymentSettings.storeName || "Madina Islamic Store", total, orderID);
+
+    if (isMobileDevice()) {
+      window.location.href = upiLink;
+    } else {
+      window.open(upiLink, '_blank');
+    }
+
+    const whatsAppMsg = buildWhatsAppMessage(orderID);
+    const encodedMessage = encodeURIComponent(whatsAppMsg + `\n_Payment initiated via UPI. Please confirm once received._`);
+
+    setTimeout(() => {
+      window.open(`https://api.whatsapp.com/send?phone=919897164885&text=${encodedMessage}`, '_blank');
+    }, 1500);
+
+    resetForm();
+  };
+
+  const handleWhatsAppOrder = () => {
+    if (!name || !address || !mobile) {
+      alert("Please fill in Name, Address, and Mobile number");
+      return;
+    }
+
+    const orderID = saveOrder(buildOrderData());
+    const message = buildWhatsAppMessage(orderID);
+    const encodedMessage = encodeURIComponent(message);
+    window.open(`https://api.whatsapp.com/send?phone=919897164885&text=${encodedMessage}`, '_blank');
+
+    resetForm();
   };
 
   return (
@@ -154,15 +193,15 @@ export function CartDrawer() {
                   <div className="space-y-3">
                     <div className="space-y-1">
                       <Label htmlFor="name" className="text-xs font-semibold">Full Name *</Label>
-                      <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" className="bg-muted/50" />
+                      <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" className="bg-muted/50" data-testid="input-checkout-name" />
                     </div>
                     <div className="space-y-1">
                       <Label htmlFor="mobile" className="text-xs font-semibold">Mobile Number *</Label>
-                      <Input id="mobile" type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="e.g. 9876543210" className="bg-muted/50" />
+                      <Input id="mobile" type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="e.g. 9876543210" className="bg-muted/50" data-testid="input-checkout-mobile" />
                     </div>
                     <div className="space-y-1">
                       <Label htmlFor="address" className="text-xs font-semibold">Full Address *</Label>
-                      <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House/Flat No, Street, Landmark" className="bg-muted/50" />
+                      <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House/Flat No, Street, Landmark" className="bg-muted/50" data-testid="input-checkout-address" />
                     </div>
                     <div className="space-y-1">
                       <Label htmlFor="masjid" className="text-xs font-semibold">Nearby Masjid</Label>
@@ -202,7 +241,10 @@ export function CartDrawer() {
                     >
                       <div className="flex items-center gap-3">
                         <RadioGroupItem value="upi" id="upi" />
-                        <span className="text-sm font-medium">UPI Payment</span>
+                        <div>
+                          <span className="text-sm font-medium block">UPI / PhonePe / GPay</span>
+                          <span className="text-[10px] text-muted-foreground">Pay directly via your UPI app</span>
+                        </div>
                       </div>
                     </Label>
                   </RadioGroup>
@@ -210,14 +252,14 @@ export function CartDrawer() {
                   {paymentMethod === "upi" && (
                     <div className="mt-4 p-4 bg-muted/30 rounded-lg space-y-3 animate-in fade-in slide-in-from-top-2 text-center">
                       <div className="space-y-1">
-                        <p className="text-xs font-bold text-muted-foreground uppercase">Scan to Pay</p>
+                        <p className="text-xs font-bold text-muted-foreground uppercase">UPI ID</p>
                         <p className="text-sm font-bold text-primary">{paymentSettings.upiId}</p>
                       </div>
                       <div className="flex justify-center">
-                        <img src={upiQrImage} alt="UPI QR Code" className="w-48 h-48 object-contain rounded-lg shadow-sm border bg-white p-2" />
+                        <img src={upiQrImage} alt="UPI QR Code" className="w-44 h-44 object-contain rounded-lg shadow-sm border bg-white p-2" />
                       </div>
-                      <p className="text-[10px] text-muted-foreground px-4">
-                        Please take a screenshot after payment and share it on WhatsApp with your Order ID.
+                      <p className="text-[10px] text-muted-foreground px-2">
+                        Scan QR or tap "Pay Now via UPI" below to open your payment app directly.
                       </p>
                     </div>
                   )}
@@ -228,7 +270,7 @@ export function CartDrawer() {
                     <span className="text-muted-foreground">Subtotal</span>
                     <span className="font-medium">Rs {subtotal}</span>
                   </div>
-                  
+
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground flex flex-col">
                       Delivery
@@ -241,9 +283,9 @@ export function CartDrawer() {
 
                   {subtotal >= 300 && (
                     <div className="flex gap-2 pt-2">
-                      <Input 
-                        placeholder="Coupon Code" 
-                        value={couponCode} 
+                      <Input
+                        placeholder="Coupon Code"
+                        value={couponCode}
                         onChange={(e) => { setCouponCode(e.target.value); setCouponApplied(false); }}
                         className="h-8 text-xs uppercase"
                       />
@@ -271,7 +313,7 @@ export function CartDrawer() {
                   )}
 
                   <Separator className="my-2" />
-                  
+
                   <div className="flex justify-between items-center text-lg font-bold text-primary">
                     <span>Total Amount</span>
                     <span>Rs {total}</span>
@@ -284,16 +326,29 @@ export function CartDrawer() {
 
         {cartItems.length > 0 && (
           <div className="p-4 sm:p-6 bg-white border-t shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] space-y-3">
-            <Button 
-              onClick={handlePlaceOrder}
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-6 text-lg font-semibold rounded-xl shadow-md transition-transform active:scale-[0.98]"
-            >
-              Proceed to Payment
-            </Button>
-            <Button 
+            {paymentMethod === "upi" ? (
+              <Button
+                onClick={handleUpiPayNow}
+                className="w-full bg-[#5F2EEA] hover:bg-[#5F2EEA]/90 text-white py-6 text-lg font-semibold rounded-xl shadow-md transition-transform active:scale-[0.98]"
+                data-testid="button-pay-upi"
+              >
+                <Smartphone className="w-5 h-5 mr-2" />
+                Pay Now via UPI - Rs {total}
+              </Button>
+            ) : (
+              <Button
+                onClick={handleWhatsAppOrder}
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-6 text-lg font-semibold rounded-xl shadow-md transition-transform active:scale-[0.98]"
+                data-testid="button-place-order-cod"
+              >
+                Place Order (COD) - Rs {total}
+              </Button>
+            )}
+            <Button
               onClick={handleWhatsAppOrder}
               variant="outline"
               className="w-full border-[#25D366] text-[#25D366] hover:bg-[#25D366]/10 py-4 text-sm font-semibold rounded-xl transition-transform active:scale-[0.98]"
+              data-testid="button-whatsapp-order"
             >
               <MessageCircle className="w-5 h-5 mr-2" />
               Order via WhatsApp
@@ -305,7 +360,6 @@ export function CartDrawer() {
   );
 }
 
-// Dummy icon for empty cart
 function ShoppingCart(props: any) {
   return (
     <svg
