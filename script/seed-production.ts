@@ -4,13 +4,21 @@ async function seedProduction() {
   const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
   try {
-    const { rows: existingCategories } = await pool.query("SELECT COUNT(*) as count FROM categories");
-    if (parseInt(existingCategories[0].count) > 0) {
-      console.log("Production database already has data, skipping seed.");
+    const { rows: devCategories } = await pool.query(
+      "SELECT id FROM categories WHERE id = '85cd2f27-1b21-47ad-bbf9-f3cb36a5cba0'"
+    );
+
+    if (devCategories.length > 0) {
+      console.log("Production database already has current data, skipping seed.");
       return;
     }
 
-    console.log("Seeding production database...");
+    console.log("Replacing old production data with current data...");
+
+    await pool.query("DELETE FROM reviews");
+    await pool.query("DELETE FROM products");
+    await pool.query("DELETE FROM categories");
+    console.log("Old data cleared.");
 
     await pool.query(`
       INSERT INTO categories (id, name) VALUES
