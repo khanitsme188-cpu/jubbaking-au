@@ -12,7 +12,7 @@ export function CategoryBar({
   const { categories } = useStore();
 
   return (
-    <div className="w-full bg-white border-b border-border shadow-sm sticky top-[7.5rem] z-30">
+    <div id="categories-section" className="w-full bg-white border-b border-border shadow-sm sticky top-[10rem] z-30">
       <div className="container mx-auto px-2">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex w-max space-x-3 p-4">
