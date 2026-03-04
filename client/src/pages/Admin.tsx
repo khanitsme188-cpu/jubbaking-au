@@ -105,7 +105,7 @@ export default function Admin() {
     const mrp = Number(newProductMrp) || Number(newProductSellingPrice);
     const selling = Number(newProductSellingPrice);
 
-    addProduct({
+    await addProduct({
       name: newProductName,
       price: selling,
       mrpPrice: mrp,
@@ -120,7 +120,7 @@ export default function Admin() {
     setNewProductCategoryId("");
     setProductImagePreviews([]);
     if (productFileRef.current) productFileRef.current.value = "";
-    toast({ title: "Product added" });
+    toast({ title: "Product added successfully" });
   };
 
   const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -151,9 +151,9 @@ export default function Admin() {
     if (logoFileRef.current) logoFileRef.current.value = "";
   };
 
-  const handleAddCategory = () => {
+  const handleAddCategory = async () => {
     if (!newCategoryName) return;
-    addCategory(newCategoryName);
+    await addCategory(newCategoryName);
     setNewCategoryName("");
     toast({ title: "Category added" });
   };
