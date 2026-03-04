@@ -74,7 +74,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-primary text-primary-foreground shadow-md">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+      <div className="container mx-auto px-4 flex items-center justify-between py-2">
         <div className="flex items-center gap-1">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -136,7 +136,7 @@ export function Header() {
         </div>
       </div>
 
-      <nav className="hidden sm:block bg-primary/80 border-t border-white/10">
+      <nav className="hidden sm:flex bg-primary/80 border-t border-white/10">
         <div className="container mx-auto px-4 flex items-center justify-center gap-6">
           {navItems.map(item => (
             <button
@@ -152,7 +152,7 @@ export function Header() {
         </div>
       </nav>
 
-      <div className="bg-primary/90 border-t border-white/10 px-4 pb-3 pt-1">
+      <div className="bg-primary/90 border-t border-white/10 px-4 pb-3 pt-2">
         <div className="container mx-auto max-w-xl" ref={searchRef}>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
