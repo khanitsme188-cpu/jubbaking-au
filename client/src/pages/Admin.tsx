@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trash2, Search, Upload, Image, Loader2, X, Eye, EyeOff, ChevronDown, ChevronUp } from "lucide-react";
+import { Trash2, Search, Upload, Image, Loader2, X, Eye, EyeOff, ChevronDown, ChevronUp, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useImageUpload } from "@/hooks/use-image-upload";
 
@@ -35,7 +35,8 @@ export default function Admin() {
     updateLogo,
     updateOrderStatus,
     deleteOrder,
-    refreshOrders
+    refreshOrders,
+    updateProduct
   } = useStore();
 
   const { uploadImage, uploadMultipleImages, isUploading, progress } = useImageUpload();
@@ -51,6 +52,17 @@ export default function Admin() {
   const [newProductStock, setNewProductStock] = useState("");
   const [productImagePreviews, setProductImagePreviews] = useState<{ file: File; preview: string }[]>([]);
   const [productSearch, setProductSearch] = useState("");
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
+  const [editProductName, setEditProductName] = useState("");
+  const [editProductDescription, setEditProductDescription] = useState("");
+  const [editProductMrp, setEditProductMrp] = useState("");
+  const [editProductSellingPrice, setEditProductSellingPrice] = useState("");
+  const [editProductCategoryId, setEditProductCategoryId] = useState("");
+  const [editProductStock, setEditProductStock] = useState("");
+  const [editProductImages, setEditProductImages] = useState<string[]>([]);
+  const [editProductNewImages, setEditProductNewImages] = useState<{ file: File; preview: string }[]>([]);
+  const [editSaving, setEditSaving] = useState(false);
+  const editImageFileRef = useRef<HTMLInputElement>(null);
 
   const [bannerUploading, setBannerUploading] = useState(false);
   const [logoUploading, setLogoUploading] = useState(false);
@@ -142,6 +154,86 @@ export default function Admin() {
     setProductImagePreviews([]);
     if (productFileRef.current) productFileRef.current.value = "";
     toast({ title: "Product added successfully" });
+  };
+
+  const startEditProduct = (product: any) => {
+    setEditingProductId(product.id);
+    setEditProductName(product.name || "");
+    setEditProductDescription(product.description || "");
+    setEditProductMrp(String(product.mrpPrice || ""));
+    setEditProductSellingPrice(String(product.sellingPrice || product.price || ""));
+    setEditProductCategoryId(product.categoryId || "");
+    setEditProductStock(product.stock === -1 || product.stock === undefined ? "" : String(product.stock));
+    setEditProductImages(product.images || []);
+    setEditProductNewImages([]);
+  };
+
+  const cancelEditProduct = () => {
+    setEditingProductId(null);
+    editProductNewImages.forEach(img => URL.revokeObjectURL(img.preview));
+    setEditProductNewImages([]);
+  };
+
+  const handleEditImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+    const newPreviews = Array.from(files).map(file => ({
+      file,
+      preview: URL.createObjectURL(file),
+    }));
+    setEditProductNewImages(prev => [...prev, ...newPreviews]);
+  };
+
+  const removeEditExistingImage = (index: number) => {
+    setEditProductImages(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const removeEditNewImage = (index: number) => {
+    setEditProductNewImages(prev => {
+      const updated = [...prev];
+      URL.revokeObjectURL(updated[index].preview);
+      updated.splice(index, 1);
+      return updated;
+    });
+  };
+
+  const handleSaveProduct = async () => {
+    if (!editingProductId || !editProductName || !editProductSellingPrice) {
+      toast({ title: "Please fill required fields", variant: "destructive" });
+      return;
+    }
+
+    setEditSaving(true);
+    try {
+      let newImageUrls: string[] = [];
+      if (editProductNewImages.length > 0) {
+        const files = editProductNewImages.map(p => p.file);
+        const results = await uploadMultipleImages(files, "/api/upload/product-images");
+        newImageUrls = results.map(r => r.objectPath);
+      }
+
+      const allImages = [...editProductImages, ...newImageUrls];
+      const mrp = Number(editProductMrp) || Number(editProductSellingPrice);
+      const selling = Number(editProductSellingPrice);
+      const stockVal = editProductStock === "" ? -1 : parseInt(editProductStock);
+
+      await updateProduct(editingProductId, {
+        name: editProductName,
+        description: editProductDescription,
+        price: selling,
+        mrpPrice: mrp,
+        sellingPrice: selling,
+        categoryId: editProductCategoryId,
+        images: allImages.length > 0 ? allImages : undefined,
+        stock: stockVal,
+      });
+
+      cancelEditProduct();
+      toast({ title: "Product updated successfully" });
+    } catch (err) {
+      toast({ title: "Failed to update product", variant: "destructive" });
+    }
+    setEditSaving(false);
   };
 
   const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -378,26 +470,134 @@ export default function Admin() {
               <CardContent>
                 <div className="grid gap-3">
                   {filteredProducts.map(product => (
-                    <div key={product.id} className="flex items-center gap-4 p-3 border rounded-lg hover:bg-muted/50 transition-colors" data-testid={`card-product-${product.id}`}>
-                      <div className="h-12 w-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
-                        <img src={product.images?.[0] || "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400"} alt={product.name} className="w-full h-full object-cover" />
+                    <div key={product.id} className="border rounded-lg overflow-hidden" data-testid={`card-product-${product.id}`}>
+                      <div className="flex items-center gap-4 p-3 hover:bg-muted/50 transition-colors">
+                        <div className="h-12 w-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
+                          <img src={product.images?.[0] || "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&q=80&w=400&h=400"} alt={product.name} className="w-full h-full object-cover" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-medium truncate">{product.name}</h4>
+                          <p className="text-sm text-muted-foreground">
+                            {(product.mrpPrice && product.mrpPrice > (product.sellingPrice || product.price)) ? (
+                              <><span className="line-through">₹{product.mrpPrice}</span> → </>
+                            ) : null}
+                            <span className="font-semibold text-primary">₹{product.sellingPrice || product.price}</span>
+                            {' '}• {categories.find(c => c.id === product.categoryId)?.name || 'Unknown'}
+                            {' '}• {product.images?.length || 0} image(s)
+                            {product.stock === 0 && <span className="text-red-600 font-semibold"> • Out of Stock</span>}
+                            {product.stock !== undefined && product.stock > 0 && product.stock <= 5 && <span className="text-amber-600 font-semibold"> • Only {product.stock} left</span>}
+                          </p>
+                        </div>
+                        <Button variant="ghost" size="icon" onClick={() => startEditProduct(product)} className="text-primary hover:bg-primary/10 flex-shrink-0" data-testid={`button-edit-product-${product.id}`}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => deleteProduct(product.id)} className="text-destructive hover:bg-destructive/10 flex-shrink-0" data-testid={`button-delete-product-${product.id}`}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-medium truncate">{product.name}</h4>
-                        <p className="text-sm text-muted-foreground">
-                          {(product.mrpPrice && product.mrpPrice > (product.sellingPrice || product.price)) ? (
-                            <><span className="line-through">₹{product.mrpPrice}</span> → </>
-                          ) : null}
-                          <span className="font-semibold text-primary">₹{product.sellingPrice || product.price}</span>
-                          {' '}• {categories.find(c => c.id === product.categoryId)?.name || 'Unknown'}
-                          {' '}• {product.images?.length || 0} image(s)
-                          {product.stock === 0 && <span className="text-red-600 font-semibold"> • Out of Stock</span>}
-                          {product.stock !== undefined && product.stock > 0 && product.stock <= 5 && <span className="text-amber-600 font-semibold"> • Only {product.stock} left</span>}
-                        </p>
-                      </div>
-                      <Button variant="ghost" size="icon" onClick={() => deleteProduct(product.id)} className="text-destructive hover:bg-destructive/10 flex-shrink-0" data-testid={`button-delete-product-${product.id}`}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+
+                      {editingProductId === product.id && (
+                        <div className="border-t bg-muted/30 p-4 space-y-4 animate-in slide-in-from-top-2">
+                          <div className="grid gap-3 md:grid-cols-2">
+                            <div className="space-y-1">
+                              <Label className="text-xs">Product Name *</Label>
+                              <Input value={editProductName} onChange={(e) => setEditProductName(e.target.value)} data-testid="input-edit-product-name" />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs">Category *</Label>
+                              <Select value={editProductCategoryId} onValueChange={setEditProductCategoryId}>
+                                <SelectTrigger data-testid="select-edit-product-category">
+                                  <SelectValue placeholder="Select category" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {categories.map(c => (
+                                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className="space-y-1 md:col-span-2">
+                              <Label className="text-xs">Description</Label>
+                              <textarea
+                                value={editProductDescription}
+                                onChange={(e) => setEditProductDescription(e.target.value)}
+                                className="w-full min-h-[60px] rounded-md border border-border bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                data-testid="input-edit-product-description"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs">MRP (₹)</Label>
+                              <Input type="number" value={editProductMrp} onChange={(e) => setEditProductMrp(e.target.value)} data-testid="input-edit-product-mrp" />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs">Selling Price (₹) *</Label>
+                              <Input type="number" value={editProductSellingPrice} onChange={(e) => setEditProductSellingPrice(e.target.value)} data-testid="input-edit-product-selling-price" />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs">Stock Quantity</Label>
+                              <Input type="number" value={editProductStock} onChange={(e) => setEditProductStock(e.target.value)} placeholder="Empty = unlimited" data-testid="input-edit-product-stock" />
+                            </div>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label className="text-xs">Current Images</Label>
+                            <div className="flex flex-wrap gap-2">
+                              {editProductImages.map((img, idx) => (
+                                <div key={idx} className="relative group">
+                                  <img src={img} alt={`Image ${idx + 1}`} className="w-16 h-16 object-cover rounded-md border" />
+                                  <button
+                                    onClick={() => removeEditExistingImage(idx)}
+                                    className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              ))}
+                              {editProductNewImages.map((img, idx) => (
+                                <div key={`new-${idx}`} className="relative group">
+                                  <img src={img.preview} alt={`New ${idx + 1}`} className="w-16 h-16 object-cover rounded-md border border-green-400" />
+                                  <button
+                                    onClick={() => removeEditNewImage(idx)}
+                                    className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              ))}
+                              <button
+                                onClick={() => editImageFileRef.current?.click()}
+                                className="w-16 h-16 border-2 border-dashed border-primary/30 rounded-md flex items-center justify-center hover:border-primary/60 transition-colors"
+                              >
+                                <Upload className="w-5 h-5 text-primary/40" />
+                              </button>
+                              <input
+                                ref={editImageFileRef}
+                                type="file"
+                                multiple
+                                accept="image/jpeg,image/jpg,image/png,image/webp"
+                                onChange={handleEditImageSelect}
+                                className="hidden"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex gap-2 pt-2">
+                            <Button
+                              onClick={handleSaveProduct}
+                              disabled={editSaving}
+                              className="bg-secondary text-primary hover:bg-secondary/80"
+                              data-testid="button-save-edit-product"
+                            >
+                              {editSaving ? (
+                                <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Saving...</>
+                              ) : "Save Changes"}
+                            </Button>
+                            <Button variant="outline" onClick={cancelEditProduct} data-testid="button-cancel-edit-product">
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                   {filteredProducts.length === 0 && (
