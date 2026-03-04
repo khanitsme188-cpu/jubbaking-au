@@ -1,10 +1,10 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useStore } from "@/store/StoreContext";
 import { Header } from "@/components/Header";
 import { CategoryBar } from "@/components/CategoryBar";
 import { ProductCard } from "@/components/ProductCard";
 import { CartDrawer } from "@/components/CartDrawer";
-import { Facebook, Instagram, MessageCircle, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { Facebook, Instagram, MessageCircle, ChevronLeft, ChevronRight, Clock, SlidersHorizontal, X, ChevronDown } from "lucide-react";
 
 function HeroBannerCarousel() {
   const { banners } = useStore();
@@ -200,24 +200,202 @@ function RecentlyViewedSection() {
   );
 }
 
+const PRICE_RANGES = [
+  { label: "All Prices", min: 0, max: Infinity },
+  { label: "Under ₹100", min: 0, max: 99 },
+  { label: "₹100 - ₹300", min: 100, max: 300 },
+  { label: "₹300 - ₹500", min: 300, max: 500 },
+  { label: "₹500 - ₹1000", min: 500, max: 1000 },
+  { label: "Above ₹1000", min: 1000, max: Infinity },
+];
+
+const DISCOUNT_RANGES = [
+  { label: "Any Discount", min: 0 },
+  { label: "10% & above", min: 10 },
+  { label: "20% & above", min: 20 },
+  { label: "30% & above", min: 30 },
+  { label: "50% & above", min: 50 },
+];
+
+function ProductFilters({
+  priceRange,
+  setPriceRange,
+  discountMin,
+  setDiscountMin,
+  inStockOnly,
+  setInStockOnly,
+  activeFilterCount,
+  onClearAll,
+}: {
+  priceRange: number;
+  setPriceRange: (v: number) => void;
+  discountMin: number;
+  setDiscountMin: (v: number) => void;
+  inStockOnly: boolean;
+  setInStockOnly: (v: boolean) => void;
+  activeFilterCount: number;
+  onClearAll: () => void;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div className="w-full bg-white border-b border-border/50" data-testid="product-filters">
+      <div className="container mx-auto px-4">
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className="flex items-center gap-2 py-3 text-sm font-medium text-foreground hover:text-primary transition-colors w-full sm:w-auto"
+          data-testid="button-toggle-filters"
+        >
+          <SlidersHorizontal className="w-4 h-4" />
+          <span>Filters</span>
+          {activeFilterCount > 0 && (
+            <span className="bg-primary text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
+              {activeFilterCount}
+            </span>
+          )}
+          <ChevronDown className={`w-4 h-4 ml-auto sm:ml-1 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+        </button>
+
+        {isOpen && (
+          <div className="pb-4 space-y-4 animate-in slide-in-from-top-2 duration-200">
+            <div className="flex flex-wrap gap-x-6 gap-y-4">
+              <div className="flex-1 min-w-[180px]">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">Price Range</label>
+                <select
+                  value={priceRange}
+                  onChange={(e) => setPriceRange(Number(e.target.value))}
+                  className="w-full text-sm border border-border rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  data-testid="select-price-range"
+                >
+                  {PRICE_RANGES.map((range, idx) => (
+                    <option key={idx} value={idx}>{range.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex-1 min-w-[180px]">
+                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 block">Discount</label>
+                <select
+                  value={discountMin}
+                  onChange={(e) => setDiscountMin(Number(e.target.value))}
+                  className="w-full text-sm border border-border rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  data-testid="select-discount"
+                >
+                  {DISCOUNT_RANGES.map((range, idx) => (
+                    <option key={idx} value={range.min}>{range.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-end min-w-[160px]">
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={inStockOnly}
+                    onChange={(e) => setInStockOnly(e.target.checked)}
+                    className="w-4 h-4 rounded border-border text-primary focus:ring-primary/30 accent-primary"
+                    data-testid="checkbox-in-stock"
+                  />
+                  <span className="text-sm font-medium text-foreground">In Stock Only</span>
+                </label>
+              </div>
+            </div>
+
+            {activeFilterCount > 0 && (
+              <button
+                onClick={onClearAll}
+                className="flex items-center gap-1.5 text-xs font-medium text-red-500 hover:text-red-700 transition-colors"
+                data-testid="button-clear-filters"
+              >
+                <X className="w-3.5 h-3.5" />
+                Clear all filters
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [priceRange, setPriceRange] = useState(0);
+  const [discountMin, setDiscountMin] = useState(0);
+  const [inStockOnly, setInStockOnly] = useState(false);
   const { products } = useStore();
 
-  const filteredProducts = activeCategory
-    ? products.filter(p => p.categoryId === activeCategory)
-    : products;
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (priceRange > 0) count++;
+    if (discountMin > 0) count++;
+    if (inStockOnly) count++;
+    return count;
+  }, [priceRange, discountMin, inStockOnly]);
+
+  const clearAllFilters = () => {
+    setPriceRange(0);
+    setDiscountMin(0);
+    setInStockOnly(false);
+  };
+
+  const filteredProducts = useMemo(() => {
+    return products.filter(p => {
+      if (activeCategory && p.categoryId !== activeCategory) return false;
+
+      if (priceRange > 0) {
+        const range = PRICE_RANGES[priceRange];
+        if (p.sellingPrice < range.min || p.sellingPrice > range.max) return false;
+      }
+
+      if (discountMin > 0) {
+        const disc = p.mrpPrice > p.sellingPrice
+          ? Math.round(((p.mrpPrice - p.sellingPrice) / p.mrpPrice) * 100)
+          : 0;
+        if (disc < discountMin) return false;
+      }
+
+      if (inStockOnly && p.stock === 0) return false;
+
+      return true;
+    });
+  }, [products, activeCategory, priceRange, discountMin, inStockOnly]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <HeroBannerCarousel />
       <CategoryBar activeCategory={activeCategory} setActiveCategory={setActiveCategory} />
+      <ProductFilters
+        priceRange={priceRange}
+        setPriceRange={setPriceRange}
+        discountMin={discountMin}
+        setDiscountMin={setDiscountMin}
+        inStockOnly={inStockOnly}
+        setInStockOnly={setInStockOnly}
+        activeFilterCount={activeFilterCount}
+        onClearAll={clearAllFilters}
+      />
 
       <main className="flex-1 container mx-auto px-4 py-8">
+        <div className="flex items-center justify-between mb-4">
+          <p className="text-sm text-muted-foreground" data-testid="text-product-count">
+            {filteredProducts.length} product{filteredProducts.length !== 1 ? "s" : ""}
+          </p>
+        </div>
+
         {filteredProducts.length === 0 ? (
           <div className="text-center py-20">
-            <h2 className="text-2xl font-serif text-muted-foreground">No products found in this category.</h2>
+            <h2 className="text-2xl font-serif text-muted-foreground">No products found.</h2>
+            {activeFilterCount > 0 && (
+              <button
+                onClick={clearAllFilters}
+                className="mt-4 text-primary font-medium hover:underline"
+                data-testid="button-clear-filters-empty"
+              >
+                Clear filters
+              </button>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6">

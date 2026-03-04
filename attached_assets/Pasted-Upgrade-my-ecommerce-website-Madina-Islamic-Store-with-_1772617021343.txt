@@ -1,0 +1,102 @@
+Upgrade my ecommerce website "Madina Islamic Store" with the following UI and admin dashboard improvements. Do NOT break existing systems such as cart, product display, coupon system, delivery scheme, WhatsApp ordering, hero banner slider, and admin login.
+
+1. Admin Order History Management
+Add controls in the Admin Dashboard for the Orders History page:
+- Each order row should include:
+  View
+  Edit Status
+  Delete
+- Add a delete option with confirmation:
+  "Are you sure you want to delete this order?"
+- Only admin can delete orders.
+- Deleted orders must be permanently removed from the database.
+
+2. Hero Banner Image Cropping Fix
+The hero banner images should display fully without cropping important parts.
+Implement:
+- Use object-fit: contain instead of cover
+- Maintain aspect ratio
+- Center the image inside the banner
+- Keep responsive behavior for mobile and desktop
+- Add optional admin setting: "Banner Height"
+
+3. WhatsApp Floating Button Upgrade
+Improve the WhatsApp floating button:
+- Use the official WhatsApp logo icon
+- Add smooth animation:
+  gentle floating / bounce every few seconds
+  subtle pulse effect
+- Keep it fixed at bottom-right
+- Clicking should open WhatsApp order chat
+
+4. WhatsApp Channel Icon
+Add a WhatsApp Channel icon in the footer section below social icons.
+Icon label: "WhatsApp Channel"
+Link it to:
+https://whatsapp.com/channel/0029VbCrX6XKGGGO5oWEhs2a
+
+Style:
+Use official WhatsApp green color
+Add hover animation
+Open link in new tab
+
+5. Hero Banner Sequence Control (Admin)
+In the admin dashboard banner manager add:
+- "Display Order" field
+- Drag-and-drop ordering OR number-based ordering
+- Lower number appears first
+- Changes should immediately update banner slider order
+
+6. UPI QR Code Management
+Add UPI QR management in admin dashboard settings:
+Admin can:
+Upload QR code
+Replace QR code
+Remove QR code
+
+If QR code removed:
+Hide QR code payment option from checkout.
+
+Store QR image in storage bucket and save URL in database.
+
+7. Header Navigation Improvements
+Add navigation options in the header:
+
+Home
+Products
+Categories
+Contact
+
+Make them clickable:
+Home → homepage
+Products → product listing
+Categories → scroll to category section
+Contact → footer/contact section
+
+Ensure mobile responsive menu.
+
+8. Store Title Size
+Increase the header text size of "Madina Islamic Store".
+Make it visually stronger:
+
+Font size larger
+Letter spacing improved
+Bold gold color maintained
+Centered properly in header
+
+Keep responsive scaling on mobile devices.
+
+9. Maintain Existing Features
+Do NOT break or remove:
+
+Cart system
+Hero banner slider
+Coupon system
+Delivery scheme
+WhatsApp ordering
+Admin login
+Product categories
+Discount badge
+Wishlist
+
+Ensure the website still works across mobile, tablet, and desktop.

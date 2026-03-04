@@ -13,6 +13,8 @@ E-commerce web app for "Madina Islamic Store" — an Islamic products store with
 
 ## Key Features
 
+- **Product Search** (search by name, description, or category with instant dropdown results)
+- **Product Filters** (price range, discount %, in-stock only — collapsible panel with instant filtering)
 - Product catalog with categories (Attar, Prayer Caps, Islamic Books, Dates & Honey)
 - **Product Detail Page** with full image gallery, description, price breakdown, stock status, reviews
 - **Product Reviews & Ratings** (1-5 stars, stored in PostgreSQL, average shown on cards)
@@ -55,7 +57,7 @@ E-commerce web app for "Madina Islamic Store" — an Islamic products store with
 - `client/src/pages/Wishlist.tsx` — Wishlist page with move-to-cart
 - `client/src/pages/Admin.tsx` — Admin dashboard
 - `client/src/pages/Payment.tsx` — Checkout/payment flow
-- `client/src/components/Header.tsx` — Header with wishlist icon + cart icon
+- `client/src/components/Header.tsx` — Header with search bar, wishlist icon + cart icon
 - `client/src/components/ProductCard.tsx` — Product card with wishlist heart, rating stars, stock badge
 - `client/src/components/CartDrawer.tsx` — Cart drawer with checkout flow
 - `client/src/components/CategoryBar.tsx` — Category filter bar
