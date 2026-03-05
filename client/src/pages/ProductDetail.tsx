@@ -212,7 +212,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
                     <img
                       src={img}
                       alt={`${product.name} - Image ${idx + 1}`}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain bg-white"
                       draggable={false}
                       data-testid={idx === 0 ? "img-product-detail" : `img-product-detail-${idx}`}
                     />
