@@ -72,6 +72,23 @@ export default function ProductDetail({ productId }: { productId: string }) {
     }
   }, [productId]);
 
+  useEffect(() => {
+    if (product) {
+      const categoryName = categories.find(c => c.id === product.categoryId)?.name || "";
+      document.title = `${product.name}${categoryName ? ` - ${categoryName}` : ""} | Madina Islamic Store Nirmal`;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) {
+        metaDesc.setAttribute("content", `Buy ${product.name} at ₹${product.sellingPrice}${categoryName ? ` in ${categoryName}` : ""} from Madina Islamic Store, Nirmal. ${product.description || "Quality Islamic products available."}`);
+      }
+      return () => {
+        document.title = "Madina Islamic Store | Jubba, Tasbeeh, Qur'an, Attar in Nirmal";
+        if (metaDesc) {
+          metaDesc.setAttribute("content", "Madina Islamic Store in Nirmal offering Jubba, Prayer Caps, Tasbeeh, Qur'an, Islamic Books, Attar, Miswak, Dates and more. Trusted Islamic shop serving the Nirmal Muslim community.");
+        }
+      };
+    }
+  }, [product, categories]);
+
   const fetchReviews = async () => {
     try {
       const res = await fetch(`/api/reviews/${productId}`);
