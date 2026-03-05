@@ -177,13 +177,48 @@ export default function ProductDetail({ productId }: { productId: string }) {
 
         <div className="grid md:grid-cols-2 gap-6 sm:gap-10">
           <div className="space-y-4">
-            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-muted group">
-              <img
-                src={images[currentImageIndex]}
-                alt={product.name}
-                className="w-full h-full object-cover"
-                data-testid="img-product-detail"
-              />
+            <div
+              className="relative aspect-square w-full overflow-hidden rounded-xl bg-muted group"
+              onTouchStart={(e) => {
+                (e.currentTarget as any)._touchX = e.touches[0].clientX;
+              }}
+              onTouchEnd={(e) => {
+                const startX = (e.currentTarget as any)._touchX;
+                if (startX == null) return;
+                const diff = startX - e.changedTouches[0].clientX;
+                if (Math.abs(diff) > 40) {
+                  if (diff > 0) {
+                    setCurrentImageIndex(prev => (prev + 1) % images.length);
+                  } else {
+                    setCurrentImageIndex(prev => (prev - 1 + images.length) % images.length);
+                  }
+                }
+              }}
+            >
+              <div
+                className="flex h-full will-change-transform"
+                style={{
+                  width: `${images.length * 100}%`,
+                  transform: `translateX(-${(currentImageIndex * 100) / images.length}%)`,
+                  transition: 'transform 400ms cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+                }}
+              >
+                {images.map((img, idx) => (
+                  <div
+                    key={idx}
+                    className="h-full flex-shrink-0"
+                    style={{ width: `${100 / images.length}%` }}
+                  >
+                    <img
+                      src={img}
+                      alt={`${product.name} - Image ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                      draggable={false}
+                      data-testid={idx === 0 ? "img-product-detail" : `img-product-detail-${idx}`}
+                    />
+                  </div>
+                ))}
+              </div>
 
               {discountPercent > 0 && (
                 <span className="absolute top-3 left-3 bg-red-500 text-white text-sm font-bold px-3 py-1 rounded-lg shadow z-[2]" data-testid="badge-discount-detail">
@@ -223,6 +258,21 @@ export default function ProductDetail({ productId }: { productId: string }) {
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
+
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-[2]">
+                    {images.map((_, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => setCurrentImageIndex(idx)}
+                        className={`rounded-full transition-all duration-300 ${
+                          idx === currentImageIndex
+                            ? 'bg-white w-5 h-2'
+                            : 'bg-white/50 w-2 h-2'
+                        }`}
+                        data-testid={`dot-image-${idx}`}
+                      />
+                    ))}
+                  </div>
                 </>
               )}
             </div>
