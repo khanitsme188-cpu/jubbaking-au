@@ -117,19 +117,19 @@ function HeroBannerCarousel() {
       data-testid="hero-banner-carousel"
     >
       <div className="relative w-full h-[50vh] sm:h-[55vh] md:h-[65vh] lg:h-[70vh]">
-        {activeBanners.map((banner, idx) => {
-          const isActive = idx === currentSlide;
-          return (
+        <div
+          className="flex h-full will-change-transform"
+          style={{
+            width: `${count * 100}%`,
+            transform: `translateX(-${(currentSlide * 100) / count}%)`,
+            transition: 'transform 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+          }}
+        >
+          {activeBanners.map((banner, idx) => (
             <div
               key={banner.id}
-              className="absolute inset-0 w-full h-full will-change-[opacity,transform]"
-              style={{
-                opacity: isActive ? 1 : 0,
-                transform: isActive ? 'scale(1)' : 'scale(1.03)',
-                transition: 'opacity 400ms ease-in-out, transform 400ms ease-in-out',
-                zIndex: isActive ? 2 : 1,
-                pointerEvents: isActive ? 'auto' : 'none',
-              }}
+              className="h-full flex-shrink-0"
+              style={{ width: `${100 / count}%` }}
             >
               <img
                 src={banner.image}
@@ -140,8 +140,8 @@ function HeroBannerCarousel() {
                 data-testid={`img-banner-${banner.id}`}
               />
             </div>
-          );
-        })}
+          ))}
+        </div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent z-[3] pointer-events-none" />
       </div>
 
