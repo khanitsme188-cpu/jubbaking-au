@@ -3,7 +3,7 @@ import { useStore } from "@/store/StoreContext";
 import { Header } from "@/components/Header";
 import { CategoryBar } from "@/components/CategoryBar";
 import { ProductCard } from "@/components/ProductCard";
-import { CartDrawer } from "@/components/CartDrawer";
+
 import { Facebook, Instagram, ChevronLeft, ChevronRight, Clock, SlidersHorizontal, X, ChevronDown, MapPin, PhoneCall, BookOpen, Shirt, Star, Sparkles, Flower2, Heart, Gift, TreePalm, BookMarked, Gem } from "lucide-react";
 
 function WhatsAppIcon({ className }: { className?: string }) {
@@ -599,7 +599,6 @@ export default function Home() {
         }
       `}</style>
 
-      <CartDrawer />
     </div>
   );
 }

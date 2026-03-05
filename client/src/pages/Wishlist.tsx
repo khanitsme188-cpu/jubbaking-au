@@ -1,6 +1,6 @@
 import { useStore } from "@/store/StoreContext";
 import { Header } from "@/components/Header";
-import { CartDrawer } from "@/components/CartDrawer";
+
 import { Button } from "@/components/ui/button";
 import { Heart, ShoppingCart, Trash2, ArrowLeft, MessageCircle } from "lucide-react";
 import { Link } from "wouter";
@@ -126,7 +126,6 @@ export default function Wishlist() {
         <MessageCircle className="w-8 h-8" />
       </a>
 
-      <CartDrawer />
     </div>
   );
 }

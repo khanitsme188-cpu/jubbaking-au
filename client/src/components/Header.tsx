@@ -111,20 +111,21 @@ export function Header() {
             </Button>
           </Link>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="relative text-primary-foreground hover:bg-white/10 h-10 w-10"
-            onClick={() => setCartOpen(true)}
-            data-testid="button-open-cart"
-          >
-            <ShoppingCart className="w-6 h-6" />
-            {totalItems > 0 && (
-              <span className="absolute top-0 right-0 -mt-1 -mr-1 bg-secondary text-primary text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm" data-testid="text-cart-count">
-                {totalItems}
-              </span>
-            )}
-          </Button>
+          <Link href="/cart">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative text-primary-foreground hover:bg-white/10 h-10 w-10"
+              data-testid="button-open-cart"
+            >
+              <ShoppingCart className="w-6 h-6" />
+              {totalItems > 0 && (
+                <span className="absolute top-0 right-0 -mt-1 -mr-1 bg-secondary text-primary text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm" data-testid="text-cart-count">
+                  {totalItems}
+                </span>
+              )}
+            </Button>
+          </Link>
         </div>
       </div>
 

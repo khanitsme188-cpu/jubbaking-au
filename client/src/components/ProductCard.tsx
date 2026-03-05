@@ -5,7 +5,7 @@ import { Plus, Minus, ShoppingCart, ChevronLeft, ChevronRight, Heart, Star, Zap 
 import { Link, useLocation } from "wouter";
 
 export function ProductCard({ productId }: { productId: string }) {
-  const { products, cart, updateCartQuantity, wishlist, toggleWishlist, ratings, setCartOpen } = useStore();
+  const { products, cart, updateCartQuantity, wishlist, toggleWishlist, ratings } = useStore();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [, navigate] = useLocation();
 
@@ -50,7 +50,7 @@ export function ProductCard({ productId }: { productId: string }) {
     if (!cartItem) {
       updateCartQuantity(product.id, 1);
     }
-    setCartOpen(true);
+    navigate("/cart");
   };
 
   return (

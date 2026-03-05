@@ -63,7 +63,8 @@ E-commerce web app for "Madina Islamic Store" — an Islamic products store with
 - `client/src/pages/Payment.tsx` — Checkout/payment flow
 - `client/src/components/Header.tsx` — Header with search bar, wishlist icon + cart icon
 - `client/src/components/ProductCard.tsx` — Product card with wishlist heart, rating stars, stock badge
-- `client/src/components/CartDrawer.tsx` — Cart drawer with checkout flow
+- `client/src/pages/Cart.tsx` — Full cart page with checkout flow (items, customer details, payment, order placement)
+- `client/src/components/CartDrawer.tsx` — Cart drawer (legacy, no longer used from pages)
 - `client/src/components/CategoryBar.tsx` — Category filter bar
 - `client/src/hooks/use-image-upload.ts` — Custom hook for image uploads
 - `server/replit_integrations/object_storage/` — Replit App Storage SDK

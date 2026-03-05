@@ -11,6 +11,7 @@ import Admin from "@/pages/Admin";
 import PaymentPage from "@/pages/Payment";
 import ProductDetail from "@/pages/ProductDetail";
 import Wishlist from "@/pages/Wishlist";
+import CartPage from "@/pages/Cart";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -30,6 +31,7 @@ function Router() {
         <Route path="/checkout/payment" component={PaymentPage}/>
         <Route path="/product/:id">{(params) => <ProductDetail productId={params.id} />}</Route>
         <Route path="/wishlist" component={Wishlist}/>
+        <Route path="/cart" component={CartPage}/>
         <Route component={NotFound} />
       </Switch>
     </>

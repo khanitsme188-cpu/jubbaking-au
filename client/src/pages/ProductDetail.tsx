@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useStore } from "@/store/StoreContext";
 import { Header } from "@/components/Header";
-import { CartDrawer } from "@/components/CartDrawer";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
@@ -10,7 +10,7 @@ import {
   ShoppingCart, Plus, Minus, Heart, Star, ChevronLeft, ChevronRight,
   ArrowLeft, Send, Zap
 } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -51,7 +51,8 @@ function StarRating({ rating, onRate, size = "md" }: { rating: number; onRate?: 
 }
 
 export default function ProductDetail({ productId }: { productId: string }) {
-  const { products, cart, updateCartQuantity, wishlist, toggleWishlist, addRecentlyViewed, ratings, refreshRatings, recentlyViewed, categories, setCartOpen } = useStore();
+  const { products, cart, updateCartQuantity, wishlist, toggleWishlist, addRecentlyViewed, ratings, refreshRatings, recentlyViewed, categories } = useStore();
+  const [, navigate] = useLocation();
   const { toast } = useToast();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -144,7 +145,6 @@ export default function ProductDetail({ productId }: { productId: string }) {
             </Link>
           </div>
         </div>
-        <CartDrawer />
       </div>
     );
   }
@@ -380,7 +380,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
                   <Button
                     onClick={() => {
                       if (!cartItem) updateCartQuantity(product.id, 1);
-                      setCartOpen(true);
+                      navigate("/cart");
                     }}
                     className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-6 text-lg rounded-xl shadow-sm"
                     data-testid="button-buy-now-detail"
@@ -514,7 +514,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
               if (quantity === 0) {
                 updateCartQuantity(product.id, 1);
               } else {
-                setCartOpen(true);
+                navigate("/cart");
               }
             }}
             className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-5 rounded-lg shadow-sm"
@@ -526,7 +526,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
           <Button
             onClick={() => {
               if (!cartItem) updateCartQuantity(product.id, 1);
-              setCartOpen(true);
+              navigate("/cart");
             }}
             className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-5 rounded-lg shadow-sm"
             data-testid="button-buy-now-sticky"
@@ -561,7 +561,6 @@ export default function ProductDetail({ productId }: { productId: string }) {
         }
       `}</style>
 
-      <CartDrawer />
     </div>
   );
 }
