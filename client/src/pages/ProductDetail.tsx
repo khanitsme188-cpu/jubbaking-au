@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ProductCard } from "@/components/ProductCard";
 import {
   ShoppingCart, Plus, Minus, Heart, Star, ChevronLeft, ChevronRight,
-  ArrowLeft, Send
+  ArrowLeft, Send, Zap
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -51,7 +51,7 @@ function StarRating({ rating, onRate, size = "md" }: { rating: number; onRate?: 
 }
 
 export default function ProductDetail({ productId }: { productId: string }) {
-  const { products, cart, updateCartQuantity, wishlist, toggleWishlist, addRecentlyViewed, ratings, refreshRatings, recentlyViewed, categories } = useStore();
+  const { products, cart, updateCartQuantity, wishlist, toggleWishlist, addRecentlyViewed, ratings, refreshRatings, recentlyViewed, categories, setCartOpen } = useStore();
   const { toast } = useToast();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -338,42 +338,57 @@ export default function ProductDetail({ productId }: { productId: string }) {
               </div>
             )}
 
-            <div className="pt-5 space-y-4">
+            <div className="pt-5 space-y-4 hidden md:block">
               {isOutOfStock ? (
                 <Button disabled className="w-full py-6 text-lg" data-testid="button-out-of-stock">
                   Out of Stock
                 </Button>
-              ) : quantity === 0 ? (
-                <Button
-                  onClick={() => updateCartQuantity(product.id, 1)}
-                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-6 text-lg rounded-xl shadow-sm"
-                  data-testid="button-add-to-cart-detail"
-                >
-                  <ShoppingCart className="w-5 h-5 mr-2" />
-                  Add to Cart
-                </Button>
               ) : (
-                <div className="flex items-center justify-between bg-primary/5 rounded-xl p-2 border border-primary/20">
+                <>
+                  {quantity === 0 ? (
+                    <Button
+                      onClick={() => { updateCartQuantity(product.id, 1); setCartOpen(true); }}
+                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-6 text-lg rounded-xl shadow-sm"
+                      data-testid="button-add-to-cart-detail"
+                    >
+                      <ShoppingCart className="w-5 h-5 mr-2" />
+                      Add to Cart
+                    </Button>
+                  ) : (
+                    <div className="flex items-center justify-between bg-primary/5 rounded-xl p-2 border border-primary/20">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => updateCartQuantity(product.id, -1)}
+                        className="h-12 w-12 text-primary hover:bg-primary/10 rounded-lg"
+                        data-testid="button-decrease-detail"
+                      >
+                        <Minus className="h-5 w-5" />
+                      </Button>
+                      <span className="font-bold text-xl w-16 text-center text-primary" data-testid="text-quantity-detail">{quantity}</span>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => updateCartQuantity(product.id, 1)}
+                        className="h-12 w-12 text-primary hover:bg-primary/10 rounded-lg"
+                        data-testid="button-increase-detail"
+                      >
+                        <Plus className="h-5 w-5" />
+                      </Button>
+                    </div>
+                  )}
                   <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => updateCartQuantity(product.id, -1)}
-                    className="h-12 w-12 text-primary hover:bg-primary/10 rounded-lg"
-                    data-testid="button-decrease-detail"
+                    onClick={() => {
+                      if (!cartItem) updateCartQuantity(product.id, 1);
+                      setCartOpen(true);
+                    }}
+                    className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-6 text-lg rounded-xl shadow-sm"
+                    data-testid="button-buy-now-detail"
                   >
-                    <Minus className="h-5 w-5" />
+                    <Zap className="w-5 h-5 mr-2" />
+                    Buy Now
                   </Button>
-                  <span className="font-bold text-xl w-16 text-center text-primary" data-testid="text-quantity-detail">{quantity}</span>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => updateCartQuantity(product.id, 1)}
-                    className="h-12 w-12 text-primary hover:bg-primary/10 rounded-lg"
-                    data-testid="button-increase-detail"
-                  >
-                    <Plus className="h-5 w-5" />
-                  </Button>
-                </div>
+                </>
               )}
 
               <Button
@@ -389,7 +404,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
           </div>
         </div>
 
-        <div className="mt-10 sm:mt-14 space-y-8 sm:space-y-10 mb-8">
+        <div className="mt-10 sm:mt-14 space-y-8 sm:space-y-10 mb-8 pb-20 md:pb-0">
           <div className="bg-card rounded-xl border p-5 sm:p-8">
             <h2 className="text-xl sm:text-2xl font-serif font-bold text-foreground mb-6 sm:mb-8" data-testid="heading-reviews">Customer Reviews</h2>
 
@@ -469,11 +484,58 @@ export default function ProductDetail({ productId }: { productId: string }) {
         </div>
       </main>
 
+      {!isOutOfStock && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t shadow-[0_-4px_12px_rgba(0,0,0,0.1)] p-3 flex gap-3 md:hidden" data-testid="sticky-bottom-bar">
+          {quantity > 0 && (
+            <div className="flex items-center bg-primary/5 rounded-lg border border-primary/20 px-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => updateCartQuantity(product.id, -1)}
+                className="h-9 w-9 text-primary hover:bg-primary/10"
+                data-testid="button-decrease-sticky"
+              >
+                <Minus className="h-4 w-4" />
+              </Button>
+              <span className="font-bold text-sm w-7 text-center text-primary">{quantity}</span>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => updateCartQuantity(product.id, 1)}
+                className="h-9 w-9 text-primary hover:bg-primary/10"
+                data-testid="button-increase-sticky"
+              >
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+          <Button
+            onClick={() => { if (quantity === 0) updateCartQuantity(product.id, 1); setCartOpen(true); }}
+            className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-5 rounded-lg shadow-sm"
+            data-testid="button-add-to-cart-sticky"
+          >
+            <ShoppingCart className="w-4 h-4 mr-2" />
+            {quantity > 0 ? "Go to Cart" : "Add to Cart"}
+          </Button>
+          <Button
+            onClick={() => {
+              if (!cartItem) updateCartQuantity(product.id, 1);
+              setCartOpen(true);
+            }}
+            className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-5 rounded-lg shadow-sm"
+            data-testid="button-buy-now-sticky"
+          >
+            <Zap className="w-4 h-4 mr-1" />
+            Buy Now
+          </Button>
+        </div>
+      )}
+
       <a
         href="https://api.whatsapp.com/send?phone=919897164885"
         target="_blank"
         rel="noreferrer"
-        className="fixed bottom-8 right-5 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 transition-transform flex items-center justify-center animate-bounce-gentle"
+        className="fixed bottom-20 md:bottom-8 right-5 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 transition-transform flex items-center justify-center animate-bounce-gentle"
         data-testid="link-whatsapp-float"
         style={{
           animation: "whatsappFloat 3s ease-in-out infinite, whatsappPulse 2s ease-in-out infinite",

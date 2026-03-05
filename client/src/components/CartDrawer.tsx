@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Minus, Plus, Trash2, MessageCircle, Smartphone } from "lucide-react";
+import { Minus, Plus, Trash2, MessageCircle, Smartphone, MapPin, Check, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
@@ -36,6 +36,9 @@ export function CartDrawer() {
   const [couponCode, setCouponCode] = useState("");
   const [couponApplied, setCouponApplied] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "upi">("cod");
+  const [locationLink, setLocationLink] = useState("");
+  const [locationLoading, setLocationLoading] = useState(false);
+  const [locationCaptured, setLocationCaptured] = useState(false);
 
   const cartItems = cart.map(item => {
     const product = products.find(p => p.id === item.productId);
@@ -60,6 +63,32 @@ export function CartDrawer() {
 
   const minOrderValue = areaType === "town" ? 100 : 200;
   const isBelowMinOrder = subtotal > 0 && subtotal < minOrderValue;
+
+  const handleShareLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Your browser does not support location sharing.");
+      return;
+    }
+    setLocationLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        const link = `https://www.google.com/maps?q=${latitude},${longitude}`;
+        setLocationLink(link);
+        setLocationCaptured(true);
+        setLocationLoading(false);
+      },
+      (error) => {
+        setLocationLoading(false);
+        if (error.code === error.PERMISSION_DENIED) {
+          alert("Location permission denied. Please allow location access in your browser settings.");
+        } else {
+          alert("Could not get your location. Please try again.");
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
 
   const buildOrderData = () => ({
     customerName: name,
@@ -95,9 +124,11 @@ export function CartDrawer() {
     if (masjid) message += `Nearby Masjid: ${masjid}\n`;
     message += `Mobile: ${mobile}\n`;
     message += `Area: ${areaType === "town" ? "Normal Town" : "Village"}\n`;
-    message += `Payment Method: ${paymentMethod === "cod" ? "Cash on Delivery" : "UPI Payment"}\n\n`;
-
-    message += `*Order Summary*\n`;
+    message += `Payment Method: ${paymentMethod === "cod" ? "Cash on Delivery" : "UPI Payment"}\n`;
+    if (locationLink) {
+      message += `\n📍 *Delivery Location:*\n${locationLink}\n`;
+    }
+    message += `\n*Order Summary*\n`;
     message += `Subtotal: Rs ${subtotal}\n`;
     message += `Delivery: ${deliveryFee === 0 ? 'Free' : `Rs ${deliveryFee}`}\n`;
     if (discount > 0) message += `Discount (RAMADAN10): -Rs ${discount}\n`;
@@ -113,6 +144,8 @@ export function CartDrawer() {
     setMobile("");
     setCouponCode("");
     setCouponApplied(false);
+    setLocationLink("");
+    setLocationCaptured(false);
     clearCart();
     setCartOpen(false);
   };
@@ -241,6 +274,44 @@ export function CartDrawer() {
                           <SelectItem value="village">Village</SelectItem>
                         </SelectContent>
                       </Select>
+                    </div>
+
+                    <div className="pt-2">
+                      {locationCaptured ? (
+                        <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg p-3" data-testid="location-captured">
+                          <Check className="w-4 h-4 text-green-600 flex-shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-semibold text-green-700">Location captured!</p>
+                            <a href={locationLink} target="_blank" rel="noreferrer" className="text-[10px] text-green-600 underline truncate block">
+                              View on Google Maps
+                            </a>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-xs text-green-700 h-7 px-2"
+                            onClick={handleShareLocation}
+                            data-testid="button-update-location"
+                          >
+                            Update
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          className="w-full border-primary/30 text-primary hover:bg-primary/5 py-5 rounded-lg"
+                          onClick={handleShareLocation}
+                          disabled={locationLoading}
+                          data-testid="button-share-location"
+                        >
+                          {locationLoading ? (
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          ) : (
+                            <MapPin className="w-4 h-4 mr-2" />
+                          )}
+                          {locationLoading ? "Getting Location..." : "Share My Location for Delivery"}
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </div>
