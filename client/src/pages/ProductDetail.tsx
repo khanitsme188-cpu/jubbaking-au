@@ -406,11 +406,25 @@ export default function ProductDetail({ productId }: { productId: string }) {
         href="https://api.whatsapp.com/send?phone=919897164885"
         target="_blank"
         rel="noreferrer"
-        className="fixed bottom-8 right-5 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 transition-transform flex items-center justify-center"
+        className="fixed bottom-8 right-5 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 transition-transform flex items-center justify-center animate-bounce-gentle"
         data-testid="link-whatsapp-float"
+        style={{
+          animation: "whatsappFloat 3s ease-in-out infinite, whatsappPulse 2s ease-in-out infinite",
+        }}
       >
         <WhatsAppIcon className="w-8 h-8" />
       </a>
+
+      <style>{`
+        @keyframes whatsappFloat {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-8px); }
+        }
+        @keyframes whatsappPulse {
+          0%, 100% { box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4); }
+          50% { box-shadow: 0 4px 25px rgba(37, 211, 102, 0.7); }
+        }
+      `}</style>
 
       <CartDrawer />
     </div>
