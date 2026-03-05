@@ -347,7 +347,7 @@ export default function ProductDetail({ productId }: { productId: string }) {
                 <>
                   {quantity === 0 ? (
                     <Button
-                      onClick={() => { updateCartQuantity(product.id, 1); setCartOpen(true); }}
+                      onClick={() => updateCartQuantity(product.id, 1)}
                       className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-6 text-lg rounded-xl shadow-sm"
                       data-testid="button-add-to-cart-detail"
                     >
@@ -510,7 +510,13 @@ export default function ProductDetail({ productId }: { productId: string }) {
             </div>
           )}
           <Button
-            onClick={() => { if (quantity === 0) updateCartQuantity(product.id, 1); setCartOpen(true); }}
+            onClick={() => {
+              if (quantity === 0) {
+                updateCartQuantity(product.id, 1);
+              } else {
+                setCartOpen(true);
+              }
+            }}
             className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-5 rounded-lg shadow-sm"
             data-testid="button-add-to-cart-sticky"
           >
