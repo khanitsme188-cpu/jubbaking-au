@@ -205,14 +205,6 @@ export default function Admin() {
 
     setEditSaving(true);
     try {
-      let newImageUrls: string[] = [];
-      if (editProductNewImages.length > 0) {
-        const files = editProductNewImages.map(p => p.file);
-        const results = await uploadMultipleImages(files, "/api/upload/product-images");
-        newImageUrls = results.map(r => r.objectPath);
-      }
-
-      const allImages = [...editProductImages, ...newImageUrls];
       const mrp = Number(editProductMrp) || Number(editProductSellingPrice);
       const selling = Number(editProductSellingPrice);
       const stockVal = editProductStock === "" ? -1 : parseInt(editProductStock);
@@ -224,7 +216,6 @@ export default function Admin() {
         mrpPrice: mrp,
         sellingPrice: selling,
         categoryId: editProductCategoryId,
-        images: allImages.length > 0 ? allImages : undefined,
         stock: stockVal,
       });
 
@@ -536,48 +527,6 @@ export default function Admin() {
                             <div className="space-y-1">
                               <Label className="text-xs">Stock Quantity</Label>
                               <Input type="number" value={editProductStock} onChange={(e) => setEditProductStock(e.target.value)} placeholder="Empty = unlimited" data-testid="input-edit-product-stock" />
-                            </div>
-                          </div>
-
-                          <div className="space-y-2">
-                            <Label className="text-xs">Current Images</Label>
-                            <div className="flex flex-wrap gap-2">
-                              {editProductImages.map((img, idx) => (
-                                <div key={idx} className="relative group">
-                                  <img src={img} alt={`Image ${idx + 1}`} className="w-16 h-16 object-cover rounded-md border" />
-                                  <button
-                                    onClick={() => removeEditExistingImage(idx)}
-                                    className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
-                                  >
-                                    <X className="w-3 h-3" />
-                                  </button>
-                                </div>
-                              ))}
-                              {editProductNewImages.map((img, idx) => (
-                                <div key={`new-${idx}`} className="relative group">
-                                  <img src={img.preview} alt={`New ${idx + 1}`} className="w-16 h-16 object-cover rounded-md border border-green-400" />
-                                  <button
-                                    onClick={() => removeEditNewImage(idx)}
-                                    className="absolute -top-1.5 -right-1.5 bg-destructive text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
-                                  >
-                                    <X className="w-3 h-3" />
-                                  </button>
-                                </div>
-                              ))}
-                              <button
-                                onClick={() => editImageFileRef.current?.click()}
-                                className="w-16 h-16 border-2 border-dashed border-primary/30 rounded-md flex items-center justify-center hover:border-primary/60 transition-colors"
-                              >
-                                <Upload className="w-5 h-5 text-primary/40" />
-                              </button>
-                              <input
-                                ref={editImageFileRef}
-                                type="file"
-                                multiple
-                                accept="image/jpeg,image/jpg,image/png,image/webp"
-                                onChange={handleEditImageSelect}
-                                className="hidden"
-                              />
                             </div>
                           </div>
 
