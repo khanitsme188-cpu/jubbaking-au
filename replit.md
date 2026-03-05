@@ -22,6 +22,10 @@ E-commerce web app for "Madina Islamic Store" — an Islamic products store with
 - **Recently Viewed** (last 6 products tracked in localStorage, shown on homepage & detail page)
 - **Stock Management** (Out of Stock indicator, disabled Add to Cart when stock=0)
 - **Price Display**: MRP strikethrough, bold selling price, discount %, "Save ₹X" label
+- **Buy Now** button on product cards and product detail page — adds product to cart and opens checkout directly
+- **Share Location for Delivery** — GPS location capture button in checkout, generates Google Maps link sent with order
+- **Sticky Mobile Bottom Bar** — Add to Cart + Buy Now buttons fixed at bottom on mobile product detail pages
+- **Cart auto-opens** when Add to Cart is clicked on product detail page
 - Shopping cart with delivery fee logic (Town: free ≥Rs200 else Rs30; Village: free ≥Rs500 else Rs50)
 - Minimum order: ₹100 town, ₹200 village
 - Coupon: RAMADAN10 = 10% off when subtotal ≥Rs300

@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useStore } from "@/store/StoreContext";
 import { Button } from "@/components/ui/button";
-import { Plus, Minus, ShoppingCart, ChevronLeft, ChevronRight, Heart, Star } from "lucide-react";
-import { Link } from "wouter";
+import { Plus, Minus, ShoppingCart, ChevronLeft, ChevronRight, Heart, Star, Zap } from "lucide-react";
+import { Link, useLocation } from "wouter";
 
 export function ProductCard({ productId }: { productId: string }) {
-  const { products, cart, updateCartQuantity, wishlist, toggleWishlist, ratings } = useStore();
+  const { products, cart, updateCartQuantity, wishlist, toggleWishlist, ratings, setCartOpen } = useStore();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [, navigate] = useLocation();
 
   const product = products.find(p => p.id === productId);
   const cartItem = cart.find(c => c.productId === productId);
@@ -41,6 +42,15 @@ export function ProductCard({ productId }: { productId: string }) {
     e.stopPropagation();
     e.preventDefault();
     toggleWishlist(productId);
+  };
+
+  const handleBuyNow = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    if (!cartItem) {
+      updateCartQuantity(product.id, 1);
+    }
+    setCartOpen(true);
   };
 
   return (
@@ -137,42 +147,55 @@ export function ProductCard({ productId }: { productId: string }) {
           )}
         </div>
 
-        <div className="mt-auto pt-1">
+        <div className="mt-auto pt-1 space-y-2">
           {isOutOfStock ? (
             <Button disabled className="w-full py-6 rounded-lg" data-testid={`button-oos-${productId}`}>
               Out of Stock
             </Button>
-          ) : quantity === 0 ? (
-            <Button
-              onClick={() => updateCartQuantity(product.id, 1)}
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-6 rounded-lg shadow-sm"
-              data-testid={`button-add-to-cart-${productId}`}
-            >
-              <ShoppingCart className="w-4 h-4 mr-2" />
-              Add to Cart
-            </Button>
           ) : (
-            <div className="flex items-center justify-between bg-primary/5 rounded-lg p-1 border border-primary/20">
+            <>
+              {quantity === 0 ? (
+                <Button
+                  onClick={() => updateCartQuantity(product.id, 1)}
+                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-6 rounded-lg shadow-sm"
+                  data-testid={`button-add-to-cart-${productId}`}
+                >
+                  <ShoppingCart className="w-4 h-4 mr-2" />
+                  Add to Cart
+                </Button>
+              ) : (
+                <div className="flex items-center justify-between bg-primary/5 rounded-lg p-1 border border-primary/20">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => updateCartQuantity(product.id, -1)}
+                    className="h-10 w-10 text-primary hover:bg-primary/10 rounded-md"
+                    data-testid={`button-decrease-${productId}`}
+                  >
+                    <Minus className="h-4 w-4" />
+                  </Button>
+                  <span className="font-bold text-lg w-12 text-center text-primary" data-testid={`text-quantity-${productId}`}>{quantity}</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => updateCartQuantity(product.id, 1)}
+                    className="h-10 w-10 text-primary hover:bg-primary/10 rounded-md"
+                    data-testid={`button-increase-${productId}`}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
               <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => updateCartQuantity(product.id, -1)}
-                className="h-10 w-10 text-primary hover:bg-primary/10 rounded-md"
-                data-testid={`button-decrease-${productId}`}
+                onClick={handleBuyNow}
+                variant="outline"
+                className="w-full border-orange-400 text-orange-600 hover:bg-orange-50 font-semibold py-5 rounded-lg"
+                data-testid={`button-buy-now-${productId}`}
               >
-                <Minus className="h-4 w-4" />
+                <Zap className="w-4 h-4 mr-1" />
+                Buy Now
               </Button>
-              <span className="font-bold text-lg w-12 text-center text-primary" data-testid={`text-quantity-${productId}`}>{quantity}</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => updateCartQuantity(product.id, 1)}
-                className="h-10 w-10 text-primary hover:bg-primary/10 rounded-md"
-                data-testid={`button-increase-${productId}`}
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
+            </>
           )}
         </div>
       </div>
