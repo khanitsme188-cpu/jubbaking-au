@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useStore } from "@/store/StoreContext";
 import { Button } from "@/components/ui/button";
 import { Plus, Minus, ShoppingCart, ChevronLeft, ChevronRight, Heart, Star, Zap } from "lucide-react";
@@ -8,6 +8,8 @@ export function ProductCard({ productId }: { productId: string }) {
   const { products, cart, updateCartQuantity, wishlist, toggleWishlist, ratings } = useStore();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [, navigate] = useLocation();
+  const touchStartX = useRef<number>(0);
+  const touchEndX = useRef<number>(0);
 
   const product = products.find(p => p.id === productId);
   const cartItem = cart.find(c => c.productId === productId);
@@ -56,7 +58,23 @@ export function ProductCard({ productId }: { productId: string }) {
   return (
     <div className="bg-card rounded-xl overflow-hidden border border-border/50 shadow-sm hover:shadow-md transition-all duration-300" data-testid={`card-product-${productId}`}>
       <Link href={`/product/${productId}`}>
-        <div className="aspect-[3/4] w-full overflow-hidden bg-muted relative group cursor-pointer">
+        <div
+          className="aspect-[3/4] w-full overflow-hidden bg-muted relative group cursor-pointer"
+          onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
+          onTouchMove={(e) => { touchEndX.current = e.touches[0].clientX; }}
+          onTouchEnd={(e) => {
+            if (!hasMultipleImages) return;
+            const diff = touchStartX.current - touchEndX.current;
+            if (Math.abs(diff) > 40) {
+              e.preventDefault();
+              if (diff > 0) {
+                setCurrentImageIndex((prev) => (prev + 1) % images.length);
+              } else {
+                setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }
+            }
+          }}
+        >
           <img
             src={images[currentImageIndex]}
             alt={product.name}
@@ -92,14 +110,14 @@ export function ProductCard({ productId }: { productId: string }) {
             <>
               <button
                 onClick={prevImage}
-                className="absolute left-1 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity z-[2]"
+                className="absolute left-1 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 opacity-70 sm:opacity-0 group-hover:opacity-100 transition-opacity z-[2]"
                 data-testid={`button-prev-image-${productId}`}
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={nextImage}
-                className="absolute right-1 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity z-[2]"
+                className="absolute right-1 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 opacity-70 sm:opacity-0 group-hover:opacity-100 transition-opacity z-[2]"
                 data-testid={`button-next-image-${productId}`}
               >
                 <ChevronRight className="w-4 h-4" />
