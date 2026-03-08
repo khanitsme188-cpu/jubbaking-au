@@ -84,12 +84,24 @@ function HeroBannerCarousel() {
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [count, currentSlide, isAnimating]);
 
-  const handleArrowClick = useCallback(() => {
+  const handleNextClick = useCallback(() => {
     if (isAnimating || count <= 1) return;
     setIsAnimating(true);
     setPrevSlide(currentSlide);
     const next = (currentSlide + 1) % count;
     setCurrentSlide(next);
+    setTimeout(() => {
+      setPrevSlide(null);
+      setIsAnimating(false);
+    }, 650);
+  }, [currentSlide, count, isAnimating]);
+
+  const handlePrevClick = useCallback(() => {
+    if (isAnimating || count <= 1) return;
+    setIsAnimating(true);
+    setPrevSlide(currentSlide);
+    const prev = (currentSlide - 1 + count) % count;
+    setCurrentSlide(prev);
     setTimeout(() => {
       setPrevSlide(null);
       setIsAnimating(false);
@@ -119,10 +131,14 @@ function HeroBannerCarousel() {
     const diff = touchStartRef.current - e.changedTouches[0].clientX;
     const threshold = 50;
     if (Math.abs(diff) > threshold) {
-      handleArrowClick();
+      if (diff > 0) {
+        handleNextClick();
+      } else {
+        handlePrevClick();
+      }
     }
     touchStartRef.current = null;
-  }, [handleArrowClick]);
+  }, [handleNextClick, handlePrevClick]);
 
   if (count === 0) return null;
 
@@ -187,7 +203,7 @@ function HeroBannerCarousel() {
       {count > 1 && (
         <>
           <button
-            onClick={handleArrowClick}
+            onClick={handlePrevClick}
             className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-10 bg-black/40 hover:bg-black/70 active:scale-90 text-white rounded-full p-2 sm:p-3 transition-all duration-200 backdrop-blur-sm"
             aria-label="Previous slide"
             data-testid="button-banner-prev"
@@ -195,7 +211,7 @@ function HeroBannerCarousel() {
             <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
           <button
-            onClick={handleArrowClick}
+            onClick={handleNextClick}
             className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-10 bg-black/40 hover:bg-black/70 active:scale-90 text-white rounded-full p-2 sm:p-3 transition-all duration-200 backdrop-blur-sm"
             aria-label="Next slide"
             data-testid="button-banner-next"
