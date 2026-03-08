@@ -123,24 +123,26 @@ function HeroBannerCarousel() {
   const handleMouseLeave = useCallback(() => { isPausedRef.current = false; }, []);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    touchStartRef.current = e.touches[0].clientX;
+    if (e.touches.length > 0) {
+      touchStartRef.current = e.touches[0].clientX;
+    }
   }, []);
 
   const handleTouchEnd = useCallback((e: React.TouchEvent) => {
-    if (touchStartRef.current === null) return;
-    const touchEndX = e.changedTouches[0].clientX;
-    const diff = touchStartRef.current - touchEndX;
-    const threshold = 40;
+    if (touchStartRef.current === null || e.changedTouches.length === 0) return;
     
-    if (Math.abs(diff) >= threshold) {
-      if (diff > 0) {
-        // Swiped left -> next slide
-        handleNextClick();
-      } else if (diff < 0) {
-        // Swiped right -> prev slide
-        handlePrevClick();
-      }
+    const touchEndX = e.changedTouches[0].clientX;
+    const startX = touchStartRef.current;
+    const distance = startX - touchEndX;
+    const threshold = 30;
+    
+    // Distance positive = swipe left (next), negative = swipe right (prev)
+    if (distance > threshold) {
+      handleNextClick();
+    } else if (distance < -threshold) {
+      handlePrevClick();
     }
+    
     touchStartRef.current = null;
   }, [handleNextClick, handlePrevClick]);
 
