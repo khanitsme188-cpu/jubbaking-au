@@ -128,12 +128,16 @@ function HeroBannerCarousel() {
 
   const handleTouchEnd = useCallback((e: React.TouchEvent) => {
     if (touchStartRef.current === null) return;
-    const diff = touchStartRef.current - e.changedTouches[0].clientX;
-    const threshold = 50;
-    if (Math.abs(diff) > threshold) {
+    const touchEndX = e.changedTouches[0].clientX;
+    const diff = touchStartRef.current - touchEndX;
+    const threshold = 40;
+    
+    if (Math.abs(diff) >= threshold) {
       if (diff > 0) {
+        // Swiped left -> next slide
         handleNextClick();
-      } else {
+      } else if (diff < 0) {
+        // Swiped right -> prev slide
         handlePrevClick();
       }
     }
